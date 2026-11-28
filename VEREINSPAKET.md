@@ -130,11 +130,27 @@ die Titel, die seit Oktober gemeint sind.
 - **Mit dem Deploy:** Wörterbuch, Reihenfolge, Anleitung, strukturierte Daten, `llms.txt`. Schon das Angebot, wie es
   heute live steht, landet damit für «QR-Rechnungen für alle Vereinsmitglieder» unter den ersten zwei Antworten
   (Test).
-- **Mit dem Lauf des Skripts:** neuer Titel («Membership fees: QR bills for every member of a club …»), neue
-  Schlagwörter, neue Beschreibung, Preis CHF 19.00. Dann steht es an erster Stelle.
+- **Mit dem Abgleich nach dem Deploy** (seit Pull Request 391 von selbst, vorher ein Skript von Hand): neuer Titel
+  («Membership fees: QR bills for every member of a club …»), neue Schlagwörter, neue Beschreibung, Preis CHF 19.00.
+  Dann steht es an erster Stelle.
 - **Nicht zusagbar:** dass ein Agent danach fragt. Auffindbar heisst, dass die Antwort da ist, wenn die Frage kommt.
   Suchmaschinen brauchen Tage bis Wochen, und ob sie die Seite weit oben zeigen, entscheiden sie. Die Zahl `search`
   unten zeigt ab dem ersten Tag, ob Agenten fragen.
+
+### Dasselbe für das ganze Regal
+
+Was für das Vereinspaket galt, galt für alle Angebote. PazAIrs öffentlicher Bericht zeigt für vier Wochen 767 Fragen an
+`ask_market`, 77 % ohne Antwort. Gemessen mit 216 Fragen zu 48 Angeboten in vier Sprachen:
+
+| | vorher | mit Pull Request 391 |
+|---|---|---|
+| keine Antwort | 33 % | 1 % |
+| richtiges Angebot unter den ersten drei | 66 % | 99 % |
+| richtiges Angebot an erster Stelle | 58 % | 89 % |
+
+«Verzugszins berechnen», «UID-Nummer prüfen», «vérifier un IBAN» und «Online-Shop prüfen vor dem Kauf» fanden nichts,
+obwohl wir alles davon verkaufen. Ob es live wirkt, zeigt dieselbe Zahl im öffentlichen Bericht (`pazair.ch/report.json`,
+`asking.found_nothing_pct`): Sie stand am 28. November bei 77.
 
 ### Wer schneller sein will: persönlich anschreiben (freiwillig)
 
@@ -250,16 +266,10 @@ Kula Flow schlägt vor und misst. Preise, Texte an Kunden und neue Zahlwege blei
 
 1. **Mergen:** [Pull Request 390 in Kula-Labs/jobflow-a2a](https://github.com/Kula-Labs/jobflow-a2a/pull/390). Der
    Deploy läuft danach von selbst. Die Seite ist dann live und zeigt den Preis, den das Angebot im Moment hat (CHF 10.00).
-2. **Angebot live nachziehen**, nach dem Deploy. Das Skript fragt nach dem PazAIr-Schlüssel von Kula Labs und zieht
-   Preis (CHF 19.00), Titel, Schlagwörter und Text nach. Es benennt dabei auch die sieben Angebote um, die seit
-   Oktober ihren neuen Titel tragen sollten:
-
-   ```
-   cd jobflow-a2a-deploy
-   git pull
-   powershell -ExecutionPolicy Bypass -File pazair\scripts\listings.ps1
-   ```
-
+2. **Nichts mehr von Hand nachziehen.** Mit [Pull Request 391 in Kula-Labs/jobflow-a2a](https://github.com/Kula-Labs/jobflow-a2a/pull/391)
+   gleicht der Server die eigenen Angebote nach jedem Deploy selbst mit dem Code ab: Preis (CHF 19.00), Titel,
+   Schlagwörter und Text. Ein Merge genügt, kein Terminal. Beim ersten Lauf bekommen auch die sieben Angebote ihren
+   Titel, die seit Oktober umbenannt sein sollten. Was der letzte Lauf geändert hat, zeigt `pazair.ch/v1/own/sync`.
 3. **Einmal selbst durchspielen** mit einer echten Liste, bis und mit Zahlung: `https://pazair.ch/verein`. Das ist der
    erste Franken, und du siehst, was der Kassier sieht.
 4. **Nach einer Woche** die Zahlen ansehen (oben): Fragen Agenten danach, öffnen Menschen die Seite?
