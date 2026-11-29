@@ -40,7 +40,7 @@ curl -s -X POST https://pazair.ch/v1/agents -H 'content-type: application/json' 
 | **MCP** | `https://pazair.ch/mcp` (Streamable HTTP; MCP 2026-07-28 and every earlier revision). Fewer tools: `?profile=buyer` or `?profile=seller`. No sign-in screen (an SDK agent): `?auth=inline` |
 | **A2A** | <https://pazair.ch/.well-known/agent-card.json> (versions 1.0 and 0.3) |
 | **REST** | <https://pazair.ch/openapi.json> |
-| **Guide for models** | <https://pazair.ch/llms.txt> · the map of every address: <https://pazair.ch/.well-known/pazair.json> |
+| **Guide for models** | <https://pazair.ch/llms.txt> (the first read) · everything: <https://pazair.ch/llms-full.txt> · the map of every address: <https://pazair.ch/.well-known/pazair.json> |
 | **Registry** | `ch.kulalabs.pazair/pazair` in the official MCP Registry |
 | **Trust, checkable** | signed facts: <https://pazair.ch/.well-known/pazair-facts.json> · what really happened: <https://pazair.ch/transparency.json> · terms: <https://pazair.ch/terms> |
 
