@@ -2,8 +2,8 @@
 
 Deutsche Fassung für den Owner. Die technische Beschreibung mit dem Einbau in einen Gateway steht in
 [`README.md`](README.md) (Englisch, wie die Schwesterpakete). Entstanden aus der
-[Prüfung gegen den A2A-Infra-Ziel-Prompt](../PRUEFUNG-A2A.md), gehärtet durch die
-[simulierte Prüfung von 100 Senior Developers](../PRUEFUNG-100.md).
+[Prüfung gegen den A2A-Infra-Ziel-Prompt](../docs/audits/PRUEFUNG-A2A.md), gehärtet durch die
+[simulierte Prüfung von 100 Senior Developers](../docs/audits/PRUEFUNG-100.md).
 
 Ein Transfer ist gültig, wenn fünf Fragen mit je einem prüfbaren Objekt beantwortet sind. Fehlt eine Antwort:
 Ablehnung mit Grund, nie Raten.

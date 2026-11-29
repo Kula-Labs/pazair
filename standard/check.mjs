@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The visual standard of PazAIr (MASSSTAB.md), measured, not judged. Every page a person sees from this repository is
+// The visual standard of PazAIr (docs/de/MASSSTAB.md), measured, not judged. Every page a person sees from this repository is
 // rendered in a real browser at 390 and 1440 px, dark (the default) and light, and held to the same bars the audit of 14 October
 // 2026 used. A bar that fails stops CI: the standard can rise, it cannot quietly fall back.
 //
@@ -16,7 +16,7 @@ const ROOT = new URL('../', import.meta.url);
 const args = new Set(process.argv.slice(2));
 // The pages to render: examples/ by default; --dir=standard/fixtures for the checker's own test (selftest.mjs).
 const DIR = process.argv.find((a) => a.startsWith('--dir='))?.slice(6).replace(/\/+$/, '') || 'examples';
-const LIVE = process.env.STANDARD_BASE || 'https://pazair.kulalabs.ch'; // a preview of the server can be measured the same way
+const LIVE = process.env.STANDARD_BASE || 'https://pazair.ch'; // a preview of the server can be measured the same way
 const LIVE_PAGES = ['/', '/ask', '/muse', '/connect', '/sell', '/sell/konto', '/market', '/passes', '/fingerprint', '/remember', '/transparency', '/terms', '/privacy', '/gibt-es-nicht'];
 
 /** The bars. Each one is a number a third party can re-measure, never a taste. */

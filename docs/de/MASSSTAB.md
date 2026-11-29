@@ -1,7 +1,7 @@
 # Der Massstab
 
 Gilt ab dem 14. Oktober 2026, nach dem ersten Audit von PazAIr: ODIN Ω mit The Last Commit, und das Visual-Gremium,
-das Jobflow abgenommen hat und sich bereit erklärt hat, auch PazAIr zu prüfen. Bericht: [`PRUEFUNG-ODIN-VISUAL.md`](PRUEFUNG-ODIN-VISUAL.md).
+das Jobflow abgenommen hat und sich bereit erklärt hat, auch PazAIr zu prüfen. Bericht: [`PRUEFUNG-ODIN-VISUAL.md`](../audits/PRUEFUNG-ODIN-VISUAL.md).
 
 > **Was PazAIr zeigt, ist wahr, lesbar und mit dem Daumen erreichbar. Eine Maschine misst es, bei jedem Commit.**
 
@@ -80,7 +80,7 @@ Aus der Verfassung von ODIN Ω, angewandt auf das, was PazAIr sagt:
 1. Gebaut, deployt, live, genutzt und bewiesen sind fünf Zustände. Eine Seite nennt den, der stimmt.
 2. Ist eine Funktion abgeschaltet, steht sie nirgends als Angebot: nicht auf der Seite, nicht im README, nicht in
    `llms.txt`, nicht in einer Werkzeugbeschreibung.
-3. Was Kula Labs bei Kula Labs kauft, wird getrennt gezählt und nie als Nachfrage gezeigt (siehe [`ERSTE-ZEHN.md`](ERSTE-ZEHN.md)).
+3. Was Kula Labs bei Kula Labs kauft, wird getrennt gezählt und nie als Nachfrage gezeigt (siehe [`ERSTE-ZEHN.md`](../kula-labs/ERSTE-ZEHN.md)).
 4. Jede Zahl auf einer Seite kommt aus einer Quelle, die ein Agent selbst abfragen kann.
 5. Jede Zusage an Verkäufer, Käufer oder Partner hat eine Fundstelle in den Bedingungen.
 
@@ -118,7 +118,7 @@ selbst deployen.
 
 Stand 15. Oktober 2026, 14:53 UTC: Die Punkte 1, 2, 4, 5 und 9 betreffen den Server, ebenso «dunkel für alle». Sie
 sind live (`Kula-Labs/jobflow-a2a#232`, Folgepunkte in `#233`), nachgemessen im
-[Bericht, Teil III](PRUEFUNG-ODIN-VISUAL.md#teil-iii-nachmessung-nach-dem-deploy): 10 Befunde, 13 von 14 Seiten ohne
+[Bericht, Teil III](../audits/PRUEFUNG-ODIN-VISUAL.md#teil-iii-nachmessung-nach-dem-deploy): 10 Befunde, 13 von 14 Seiten ohne
 Befund. Die übrigen gelten in diesem Repository.
 
 1. **Die Konsole lügt nicht mehr.** Die erste Zeile auf der Startseite ist die echte Antwort des Marktes, live

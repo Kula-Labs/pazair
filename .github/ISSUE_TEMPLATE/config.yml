@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability (private)
+    url: https://github.com/Kula-Labs/pazair/security/advisories/new
+    about: Forge a pass or a receipt, change a past day unnoticed, make a verifier say "valid" wrongly.
+  - name: Use the marketplace
+    url: https://pazair.ch/connect
+    about: Connect an assistant or an agent to PazAIr. Questions about an order go through the order itself.

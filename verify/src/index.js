@@ -22,14 +22,14 @@ export async function sha256hex(s) {
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 
 /** The issuer's keys document: GET <origin>/.well-known/pazair-receipts.json ({ keys, anchors?, ... }). */
-export async function fetchKeysDocument(origin = 'https://pazair.kulalabs.ch', f = fetch) {
+export async function fetchKeysDocument(origin = 'https://pazair.ch', f = fetch) {
   const r = await f(`${origin.replace(/\/+$/, '')}/.well-known/pazair-receipts.json`);
   if (!r.ok) throw new Error(`keys: HTTP ${r.status}`);
   return r.json();
 }
 
 /** The issuer's public keys (section 2). */
-export async function fetchKeys(origin = 'https://pazair.kulalabs.ch', f = fetch) {
+export async function fetchKeys(origin = 'https://pazair.ch', f = fetch) {
   return (await fetchKeysDocument(origin, f)).keys;
 }
 

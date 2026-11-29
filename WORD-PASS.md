@@ -77,7 +77,7 @@ const { trust, say } = await checkWordPass('https://pazair.ch/v1/agents/ag_…/p
 // trust: kept_its_word | no_badge_yet | signed_unanchored | invalid | unreachable; say: one sentence to act on
 ```
 
-Python, until the PyPI release: `pip install "git+https://github.com/Kula-Labs/pazair#subdirectory=python"`.
+Python: `pip install pazair-verify`.
 
 **Making sure the pass is theirs.** A URL can be copied. So the checker sends a fresh random nonce, and the agent
 returns a holder proof its issuer signs only for the agent itself, bound to the checker's id and valid for minutes

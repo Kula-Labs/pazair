@@ -6,7 +6,7 @@ Server-Code (`Kula-Labs/jobflow-a2a` @ `78b798c`) und die sichtbaren Flächen di
 Zwei Teams haben geprüft. **ODIN Ω 1.0**, der Meta-Auditor, mit den zehn Linsen von The Last Commit, prüfte Code,
 Sicherheit, Wahrheit und Geld. **Das Visual-Gremium**, das Jobflow abgenommen hat, hat sich bereit erklärt, auch PazAIr
 zu prüfen. Es arbeitet nach seinem Visual Master Audit V3, gnadenlos wie bei Jobflow: nur was Augen sehen und Finger tun.
-Der Massstab, der aus beiden folgt, steht in [`MASSSTAB.md`](MASSSTAB.md).
+Der Massstab, der aus beiden folgt, steht in [`MASSSTAB.md`](../de/MASSSTAB.md).
 
 **Wie geprüft wurde.** Die Linsen von The Last Commit sind nach der Verfassung von ODIN Ω Funktionsetiketten. Das
 Visual-Gremium unterschreibt jeden Fund mit seinen acht Stimmen (Teil I). **Dunkel ist bei PazAIr Standard**,
@@ -225,7 +225,7 @@ Schriftgrösse auf `/market` (V3, Teil III). MASTERCLASS noch nicht: erst diese 
 
 - **Der eine Satz,** den ein Nutzer wiederholen würde, steht schon im README: «Mein Agent fragt PazAIr, statt zu raten,
   und zahlt erst, wenn geliefert ist.» Die Seite verteilt ihn auf vier Sätze: ein leichtes Kategorieproblem.
-- **Engpass:** fremde Käufer und Verkäufer. In [`ERSTE-ZEHN.md`](ERSTE-ZEHN.md) steht noch keine Zeile. Die Technik ist
+- **Engpass:** fremde Käufer und Verkäufer. In [`ERSTE-ZEHN.md`](../kula-labs/ERSTE-ZEHN.md) steht noch keine Zeile. Die Technik ist
   es nicht.
 - **Verschwendung:** Feinschliff an Flächen, die heute vor allem Kula Labs selbst benutzt.
 - **Beweis:** Zeile 1 in `ERSTE-ZEHN.md`.

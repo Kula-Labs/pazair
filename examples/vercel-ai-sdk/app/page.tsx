@@ -29,7 +29,7 @@ export default function Page() {
     <main>
       <h1>The agent that buys what it cannot do</h1>
       <p className="lead">
-        A Vercel AI SDK agent with <a href="https://pazair.kulalabs.ch">PazAIr</a> as a tool. When it cannot do a task, it asks the market instead of guessing. Here it only rehearses a purchase, without money; the receipt is signed for real and checked below.
+        A Vercel AI SDK agent with <a href="https://pazair.ch">PazAIr</a> as a tool. When it cannot do a task, it asks the market instead of guessing. Here it only rehearses a purchase, without money; the receipt is signed for real and checked below.
       </p>
       {messages.length === 0 && (
         <div className="hints">

@@ -1,7 +1,7 @@
 # Word Pass Fingerprint: zwei Abdrücke, 55 von 64 Rillen verschieden, beweisbar
 
-**Status:** Owner-Idee vom 10. Oktober 2026, ausgearbeitet und umgesetzt: [SPEC Abschnitt 15](SPEC.md#15-fingerprint-no-two-passes-alike-provably),
-Testvektor in `vectors/word-pass-1.json`, Referenz in `pazair-verify` (JS und Python, byte-gleiche Zeichnung). Offen: der Issuer (Schritt 4).
+**Status:** Owner-Idee vom 10. Oktober 2026, ausgearbeitet und umgesetzt: [SPEC Abschnitt 15](../../SPEC.md#15-fingerprint-no-two-passes-alike-provably),
+Testvektor in `vectors/word-pass-1.json`, Referenz in `pazair-verify` (JS und Python, byte-gleiche Zeichnung). Der Issuer liefert ihn seit Oktober 2026 (Schritt 4): jeder Pass auf pazair.ch trägt `fingerprint`.
 Vorschau der Präsentation: `examples/fingerprint.html` (rechnet echt: Seed, Reed-Solomon-Code, Zeichnung, Vergleich).
 
 ## Die Idee

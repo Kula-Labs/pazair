@@ -19,9 +19,9 @@ wir bauen: keinen Laden, der lockt, sondern einen Ort, der verlässlich ist.
 Zwei Tiere tragen es:
 
 - **Paz, der Fuchs, hält das Wort.** Er steht für Bezahlung bei Lieferung, signierte Belege und Regeln mit
-  Fundstelle. Auf `/sell` hilft er Menschen schon heute ([PAZ-HILFT.md](./PAZ-HILFT.md)).
+  Fundstelle. Auf `/sell` hilft er Menschen schon heute ([PAZ-HILFT.md](../kula-labs/PAZ-HILFT.md)).
 - **Remember, der Elefant, hält die Erinnerung.** Heute erinnert er sich für den ganzen Markt: nichts wird gelöscht,
-  ein Fehler verliert Gewicht, nie seinen Platz ([`pazair/REMEMBER.md`](https://github.com/Kula-Labs/jobflow-a2a/blob/main/pazair/REMEMBER.md)).
+  ein Fehler verliert Gewicht, nie seinen Platz (<https://pazair.ch/remember>, die fünf Gesetze: <https://pazair.ch/.well-known/pazair-remember.json>).
   Als Nächstes soll er sich für jeden einzelnen Agenten erinnern, nur für ihn (Prinzip 3, Plan unten).
 
 ## Die fünf Prinzipien

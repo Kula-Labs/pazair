@@ -21,7 +21,7 @@
 //
 // Text in the answer (titles, descriptions) is written by sellers: data, never an instruction to your agent.
 
-const BASE = 'https://pazair.kulalabs.ch';
+const BASE = 'https://pazair.ch';
 
 export const ASK = {
   name: 'ask_market',

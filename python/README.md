@@ -4,7 +4,7 @@
 
 ```sh
 pip install pazair-verify
-pazair-verify https://pazair.kulalabs.ch/v1/agents/ag_xyz/pass
+pazair-verify https://pazair.ch/v1/agents/ag_xyz/pass
 ```
 
 ```python

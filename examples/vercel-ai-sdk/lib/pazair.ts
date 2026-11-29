@@ -13,7 +13,7 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 
-export const PAZAIR = process.env.PAZAIR_URL?.replace(/\/+$/, '') ?? 'https://pazair.kulalabs.ch';
+export const PAZAIR = process.env.PAZAIR_URL?.replace(/\/+$/, '') ?? 'https://pazair.ch';
 
 async function call<T>(method: string, path: string, body?: unknown, key?: string): Promise<T> {
   const res = await fetch(`${PAZAIR}${path}`, {

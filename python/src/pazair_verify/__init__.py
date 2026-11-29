@@ -25,7 +25,7 @@ __all__ = ["canonical", "sha256hex", "verify_signature", "verify_receipt", "leaf
            "FINGERPRINT", "rs_encode", "fingerprint_of", "fingerprint_distance", "fingerprint_svg", "record_of", "ridges_of",
            "base58btc_encode", "base58btc_decode", "multikey_of", "multikey_to_x", "did_web_url", "resolve_did_web",
            "verify_data_integrity", "verify_credential"]
-__version__ = "1.11.0"
+__version__ = "1.12.0"
 
 Fetch = Callable[[str], Any]  # returns parsed JSON, raises on failure
 

@@ -34,9 +34,10 @@ this repository).
 
 ```bash
 git checkout main && git pull
-# bump the version in verify/package.json, python/pyproject.toml and python/src/pazair_verify/__init__.py (same number)
-git tag verify-v1.6.1 && git tag python-v1.6.1
-git push origin verify-v1.6.1 python-v1.6.1
+# bump the version in verify/package.json (and package-lock.json), and in python/pyproject.toml and
+# python/src/pazair_verify/__init__.py. The two packages count on their own: each tag names its own package's version.
+git tag verify-v1.15.0 && git tag python-v1.12.0
+git push origin verify-v1.15.0 python-v1.12.0
 ```
 
 Watch the *publish* run under Actions. Then check, from any machine:

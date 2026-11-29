@@ -12,7 +12,7 @@ Vertrags kosten niemanden Geld, und über einen simulierten Monat zahlt Kula Lab
 geprüfte Code: alle 78 MCP-Werkzeuge stimmen mit dem Code überein.
 
 Die Prüfung fand 25 Befunde mit 10 Ursachen; ein Teil stammt von einem zweiten, unabhängigen Prüfer ohne Vorwissen.
-Sieben sind rot: Sie betreffen Geld, wenn die Infrastruktur ausfällt, PazAIr stark wächst oder jemand es darauf
+Sieben waren rot (alle geheilt, siehe «Stand»): Sie betrafen Geld, wenn die Infrastruktur ausfällt, PazAIr stark wächst oder jemand es darauf
 anlegt. Bei der heutigen Menge ist keiner akut. Jeder Befund ist mit einem Test bewiesen, der heute fehlschlägt und
 mit dem Fix grün wird.
 
@@ -22,24 +22,24 @@ Sicherheitsbefunde stehen hier ohne Details, bis der Fix live ist.
 
 | ID | Bereich | Befund | Grad | Stand |
 |---|---|---|---|---|
-| L-01 | Auszahlungen | Nach einem Ausfall im falschen Moment kann ein Anteil doppelt ausgezahlt werden | rot | offen |
-| L-02 | Halten | Fällt der Nachtlauf zweimal aus, kann eine gehaltene Zahlung verfallen | rot | offen |
-| L-03 | Lieferung | Ein abgebrochener Lauf meldet «nichts abgebucht», obwohl abgebucht wurde | rot | offen |
-| L-12 | Nachtlauf | Sicherheitsbefund, hoch | rot | offen |
-| Z2-02c | Halten | Nach bestandener Prüfung durch den Käufer kann ein Zahlungsfehler den Verkäufer leer ausgehen lassen | rot | offen |
-| Z2-03 | Mandat | Ein Fehler nach der Autorisierung kann eine zweite Zahlung für denselben Kauf verlangen | rot | offen |
-| Z2-05 | Halten | Sicherheitsbefund, hoch | rot | offen |
-| L-04 | Lieferung | Ein Zahlungsfehler beim Einziehen verwirft eine fertige Lieferung | gelb | offen |
-| L-05 | Nachtlauf | Eine verfallene, nicht gelieferte Bestellung wird nie geschlossen | gelb | offen |
+| L-01 | Auszahlungen | Nach einem Ausfall im falschen Moment kann ein Anteil doppelt ausgezahlt werden | rot | geheilt, live seit 1. November 2026 |
+| L-02 | Halten | Fällt der Nachtlauf zweimal aus, kann eine gehaltene Zahlung verfallen | rot | geheilt, live seit 1. November 2026 |
+| L-03 | Lieferung | Ein abgebrochener Lauf meldet «nichts abgebucht», obwohl abgebucht wurde | rot | geheilt, live seit 1. November 2026 |
+| L-12 | Nachtlauf | Sicherheitsbefund, hoch | rot | geheilt, live seit 1. November 2026 |
+| Z2-02c | Halten | Nach bestandener Prüfung durch den Käufer kann ein Zahlungsfehler den Verkäufer leer ausgehen lassen | rot | geheilt, live seit 1. November 2026 |
+| Z2-03 | Mandat | Ein Fehler nach der Autorisierung kann eine zweite Zahlung für denselben Kauf verlangen | rot | geheilt, live seit 1. November 2026 |
+| Z2-05 | Halten | Sicherheitsbefund, hoch | rot | geheilt, live seit 1. November 2026 |
+| L-04 | Lieferung | Ein Zahlungsfehler beim Einziehen verwirft eine fertige Lieferung | gelb | geheilt |
+| L-05 | Nachtlauf | Eine verfallene, nicht gelieferte Bestellung wird nie geschlossen | gelb | geheilt |
 | L-06 | Kauf | Wiederholt ein Agent einen Kauf, wird zweimal gekauft | gelb | offen |
 | L-07 | Tests | Zwei Tests der Suite greifen aufs Internet zu | gelb | offen |
 | L-08 | Gebühren | Gleichzeitige Freischaltungen können mehr als 100 Gründer ergeben | gelb | offen |
 | L-09 | Empfehlungen | Sicherheitsbefund, mittel | gelb | offen |
 | L-10 | Lieferung | Sehr lange Lieferungen werden gekürzt | gelb | offen |
 | L-11 | Eingaben | Sicherheitsbefund, niedrig | gelb | offen |
-| L-13 | Auszahlungen | Sicherheitsbefund, niedrig | gelb | offen |
+| L-13 | Auszahlungen | Sicherheitsbefund, niedrig | gelb | geheilt |
 | L-14 | Halten | Eine sehr kurze Haltefrist hält nicht | gelb | offen |
-| L-15 | Lieferung | Sicherheitsbefund, mittel | gelb | offen |
+| L-15 | Lieferung | Sicherheitsbefund, mittel | gelb | geheilt |
 | Z2-07 | Boost | Ein doppelt zugestelltes Zahlungsereignis verlängert einen Boost doppelt | gelb | offen |
 | Z2-08 | Belege | Eine signierte Abrechnung kann einen Ausgang zu früh bezeugen | gelb | offen |
 | Z2-09 | Word Pass | Sicherheitsbefund, mittel | gelb | offen |
@@ -61,7 +61,13 @@ ist seit dem 17. Oktober live:
 - nach jedem Deploy eine Prüfung, wie ein Agent den Dienst trifft, und ein Weg zurück zur vorherigen Version in einem
   Schritt. Der Testkauf ohne Geld auf PazAIr kommt dazu, sobald der Test-Agent dafür eingerichtet ist.
 
-Als Nächstes kommt Stufe 3: heilen, was rot ist.
+**Nachtrag vom 29. November 2026 (Stand 1. November 2026): kein Befund ist mehr rot.** Stufe 3 ist für alles Rote
+abgeschlossen: Alle sieben roten Befunde sind geheilt und seit dem 1. November 2026 live; jeder Geld-Fix lief vorher im
+Zwilling und im Stripe-Testmodus durch die ganze Kette. Von den gelben Befunden dieser Tabelle sind vier geheilt und
+vierzehn offen: Dort kann eine Zusage brechen, das Geld bleibt zurückholbar oder die Wirkung ist klein. Ein zweiter,
+unabhängiger Prüfer hat jeden Geld-PR nachgeprüft und weitere Wege gefunden; was davon rot war, wurde im selben PR
+geheilt, bevor es live ging. Jeder offene gelbe Befund steht als benannter, offener Test im Server, damit keiner
+vergessen geht.
 
 ## Wie es weitergeht
 

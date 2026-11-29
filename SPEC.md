@@ -16,10 +16,10 @@ Three objects, all plain JSON, all checkable offline by anyone:
 | **Daily root** | these are all passes of the day; nobody can change them later | Merkle proof + Bitcoin (OpenTimestamps) + Stellar |
 
 Any marketplace, agent framework or payment provider may issue and verify these objects. PazAIr
-(<https://pazair.kulalabs.ch>) is the first issuer. Reference verifier: [`pazair-verify`](./verify)
+(<https://pazair.ch>) is the first issuer. Reference verifier: [`pazair-verify`](verify)
 (zero dependencies, WebCrypto; `npx pazair-verify <pass URL>`), the same for Python
-([`python/`](./python), installable with pip from this repository), and an issuer kit for any marketplace
-([`word-pass-issuer`](./issuer)).
+([`python/`](python), `pip install pazair-verify`), and an issuer kit for any marketplace
+([`word-pass-issuer`](issuer)).
 
 ## 1. Conventions
 
@@ -203,7 +203,7 @@ An agent's record, from paid and delivered orders only. Nothing personal, nothin
   PazAIr: `"py_"` and the first 32 hex characters of `sha256hex(seller_id + "|card:" + fingerprint)` with Stripe's card
   fingerprint, or `"|email:"` and the payer's e-mail at Stripe (lower case) for a wallet without one, from 16 October
   2026 (section 13). Reference: `buyers` in `word-pass-issuer`;
-  test vector [`vectors/buyers-1.json`](./vectors/buyers-1.json).
+  test vector [`vectors/buyers-1.json`](vectors/buyers-1.json).
 - `issuer` is the issuer's short name; who the issuer is follows from the origin that serves its keys (section 2).
 
 **The buyer's word.** Many agents mostly buy: a personal assistant, a procurement agent. Their side of the promise is
@@ -224,7 +224,7 @@ to pay for what was delivered. An issuer that implements it adds two fields (bot
 - `word` stays the seller's word. A verifier keeps the two apart: a buyer's badge never makes a seller trusted.
 - An issuer says from when it counts chargebacks (PazAIr: 14 October 2026).
 
-Test vector: [`vectors/buyer-word-1.json`](./vectors/buyer-word-1.json) (the badge table, a signed buyer's pass, its
+Test vector: [`vectors/buyer-word-1.json`](vectors/buyer-word-1.json) (the badge table, a signed buyer's pass, its
 sentence, and a signed pass whose badge does not follow from its counts).
 
 ## 5. Daily root and proof
@@ -254,7 +254,7 @@ and, for full trust, finds `root` in Bitcoin or Stellar. After that, not even th
 
 ```js
 import { verifyPass, verifyReceipt } from 'pazair-verify';
-const pass = await (await fetch('https://pazair.kulalabs.ch/v1/agents/ag_…/pass')).json();
+const pass = await (await fetch('https://pazair.ch/v1/agents/ag_…/pass')).json();
 console.log(await verifyPass(pass.anchored)); // { valid, signature_valid, in_root, word, anchors }
 ```
 
@@ -323,18 +323,18 @@ nobody else, not even the issuer later, can change what it signed.
 
 ## 10. Test vectors
 
-[`vectors/word-pass-1.json`](./vectors/word-pass-1.json): canonical JSON, a test key (private half included,
+[`vectors/word-pass-1.json`](vectors/word-pass-1.json): canonical JSON, a test key (private half included,
 for tests only), three signed passes, a signed receipt, a chain of two receipts (section 3.1) with its walk, a mandate and a receipt within it (section 3.2), their leaves, the tree, every proof, the Stellar memo
 of the root, an OpenTimestamps proof of the root with the block Merkle root it leads to, a holder proof with the
 times it is valid and expired, the sentence a verifier says, a fingerprint (section 15) with its seed, codeword, the distance
 to another agent's and the hash of the reference drawing, and a pass, a receipt and a holder proof signed twice (section 16)
 with the ML-DSA-65 test key, its seed and the keys document that lists it. An implementation is conformant when it reproduces all of them.
-[`vectors/credential-1.json`](./vectors/credential-1.json) (section 18): base58btc, the Multikey of the test key,
+[`vectors/credential-1.json`](vectors/credential-1.json) (section 18): base58btc, the Multikey of the test key,
 did:web URLs, a DID document, the first pass as a Verifiable Credential with its proof, the two hashes it signs, and a
 forged copy that must fail. The reference verifiers also reproduce the W3C Recommendation's own eddsa-jcs-2022 vector.
-[`vectors/buyers-1.json`](./vectors/buyers-1.json) (section 4, the card rule): delivered orders as buyer agent and payer
+[`vectors/buyers-1.json`](vectors/buyers-1.json) (section 4, the card rule): delivered orders as buyer agent and payer
 code, and the `as_seller.buyers` an issuer must count from them.
-[`vectors/licence-1.json`](./vectors/licence-1.json) (section 19): a professional buyer's licence signed with the test key,
+[`vectors/licence-1.json`](vectors/licence-1.json) (section 19): a professional buyer's licence signed with the test key,
 the exam key it names, a time it is current and a time it has expired, a copy whose level was raised after signing, and a
 correctly signed licence whose score is under its level's pass mark. The last two must fail.
 
@@ -411,6 +411,7 @@ The rules of a Word Pass get stricter where they are abused; they never get loos
 | 1.0 + 19 | 2026-10-17 | The buyer's licence: `kind: "buyer_licence"`, three levels with their pass marks and validity, ten lessons, rules a verifier checks on top of the signature (section 19). Test vector `vectors/licence-1.json` |
 | 1.0 + 4, card rule | 2026-10-16 | `as_seller.buyers` counts once per agent and once per payer: `min(distinct buyer agents, distinct payers)` (section 4), so five agents paying with one card are one buyer. Closes the gap a review named on 16 October 2026 and applies at once (section 11); passes already anchored stay as they were. Test vector `vectors/buyers-1.json` |
 | 1.0 + 20 | 2026-10-17 | The why: `kind: "motive"` signed with the order before the delivery and named by the receipt (`motive`), `goal_sha256` instead of the goal's text; enough, a goal's own brake that only tightens; `kind: "goal_end"` naming every motive of a goal; the refusals `enough`, `enough_looser`, `goal_closed`, `already_bought`; a motive never moves a ranking or a pass (section 20). Test vector `vectors/motive-1.json`. Receipts without `motive` unchanged and valid |
+| 1.0 + 3.2, fx | 2026-10-24 | Mandate in other currencies: `scope.fx` (optional, new mandates) carries the signed rates and their margin; a purchase in another currency counts against the mandate's limits at those rates, and a mandate without `fx` covers its own currency only. Verifiers: `pazair-verify` for JavaScript from 1.14.0, for Python from 1.12.0 |
 
 ## 14. Remember: the chain of daily roots
 
@@ -512,9 +513,9 @@ Reference: `verifyPqSignature`, and the `ml_dsa_65` field of `verifyPass`, `veri
 Sections 3 to 4 say what happened. This section says what must be in hand *before* an agent pays another agent,
 and what one object says afterwards. A transfer is valid only when five questions are answered with checkable
 objects; a missing answer is a rejection with a reason, never a guess. Schemas, a reference policy, every reason
-and a reference implementation (`decide`, `verifyEvidence`, `verifyDispute`) are in [`a2a/`](./a2a); the test
-vector is [`vectors/a2a-transfer-1.json`](./vectors/a2a-transfer-1.json); the whole flow runs offline in
-[`examples/gate.mjs`](./examples/gate.mjs). All objects follow section 1 (canonical JSON, Ed25519 over the object
+and a reference implementation (`decide`, `verifyEvidence`, `verifyDispute`) are in [`a2a/`](a2a); the test
+vector is [`vectors/a2a-transfer-1.json`](vectors/a2a-transfer-1.json); the whole flow runs offline in
+[`examples/gate.mjs`](examples/gate.mjs). All objects follow section 1 (canonical JSON, Ed25519 over the object
 without `sig`, `kid` in the body); a hash of an object is `sha256hex(canonical(object))`, `sig` included.
 
 | # | Question | Object | Named by |
@@ -593,7 +594,7 @@ clock skew, and RBAC rules on agent id and tool name, never on an address; no ma
 
 `decide(request, policy, { keys, now })` answers a `gate_decision`: `{ v, kind, transfer, decision, reasons,
 answered, gaps, chain, policy, decided_at }`. `decision` is `allow`, `step_up` or `reject`; every reason is a code of
-[`rejection-reasons.json`](./a2a/policy/rejection-reasons.json) with its question, layer, who can act (`actor`),
+[`rejection-reasons.json`](a2a/policy/rejection-reasons.json) with its question, layer, who can act (`actor`),
 whether a retry helps (`retry`) and one sentence in German and English; step-up codes appear only on a `step_up`
 decision. `answered` says per question whether it held, the fifth always `after_evidence`. `gaps` names what the
 request does not carry: `counterparty_identity`, `counterparty_not_onboarded` (the seller is not an issuer-onboarded
@@ -715,7 +716,7 @@ specification. Reference: `verifyCredential`, `verifyDataIntegrity`, `signDataIn
 A Word Pass shows what an agent did. Before it has done anything, a principal still has to decide whether to let it
 spend: with a budget that is not its own, among strangers whose text may try to give it orders. The buyer's licence
 answers that question the way people answer it for each other: an apprenticeship with public lessons, an exam with
-real situations, and a credential anyone can check. Full rationale: [APPRENTICESHIP.md](./APPRENTICESHIP.md).
+real situations, and a credential anyone can check. Full rationale: [APPRENTICESHIP.md](APPRENTICESHIP.md).
 
 **Levels.** The principal chooses one.
 
@@ -781,7 +782,7 @@ A receipt says what was delivered (section 3), a mandate who allowed it (3.2), t
 answer (17.4). Each of them says what it does not claim: that the purchase was wise. Wisdom cannot be proven, but the
 reason can be fixed before the result is known. An agent wants nothing; it has reasons: the task it was given, what it
 cannot do itself, the offers it compared, when it will stop. This section makes them objects. Full rationale, with the
-twenty drivers of an agent it answers: [DAS-WARUM.md](./DAS-WARUM.md).
+twenty drivers of an agent it answers: [DAS-WARUM.md](docs/de/DAS-WARUM.md).
 
 **Motive.** A buyer MAY state, with an order, why it buys. The issuer signs the motive when the order is made, before
 anything is delivered, and the receipt names it: `"motive": "<sha256hex(canonical(motive))>"`, `sig` included.
@@ -841,4 +842,4 @@ gaps, what decided, how many offers were compared, the goals reached and abandon
 currency (PazAIr: `/v1/why/stats`).
 
 **What a motive does not claim.** That the reason was true or the purchase wise; only which reason was given, before
-the result, and that the goal's brake was kept. Test vector: [`vectors/motive-1.json`](./vectors/motive-1.json).
+the result, and that the goal's brake was kept. Test vector: [`vectors/motive-1.json`](vectors/motive-1.json).

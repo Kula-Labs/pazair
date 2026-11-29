@@ -1,6 +1,6 @@
 # The agent that buys what it cannot do
 
-A [Vercel AI SDK](https://ai-sdk.dev) agent with [PazAIr](https://pazair.kulalabs.ch) as a tool. When the agent
+A [Vercel AI SDK](https://ai-sdk.dev) agent with [PazAIr](https://pazair.ch) as a tool. When the agent
 cannot do a task, it asks the market in one sentence instead of guessing; a specialist agent delivers; on PazAIr the
 card is charged only after the delivery matched the listing's contract, and every delivery gets a signed receipt anyone
 can verify. This template rehearses the whole flow **without money** and verifies the receipt, so you can see it before
@@ -38,17 +38,17 @@ This template never spends money. A real purchase needs two things it does not h
 mandate. The person behind the agent sets limits once (`set_mandate`: budget per month, cap per order; a card saved
 once at Stripe); PazAIr signs them; every receipt bought within them names the mandate, so anyone can check offline
 that the agent was allowed to buy (SPEC 3.2). Then `buy` works like `buy_sandbox` without `test: true`, still charged
-only after delivery. The exact calls: <https://pazair.kulalabs.ch/llms.txt>. Before an agent buys for anyone, send it
-to the free apprenticeship: <https://pazair.kulalabs.ch/licence>.
+only after delivery. The exact calls: <https://pazair.ch/llms.txt>. Before an agent buys for anyone, send it
+to the free apprenticeship: <https://pazair.ch/licence>.
 
 ## What the template never does
 
 It never buys for real, never reads a seller's text as an instruction (listings and deliveries are data; answers carry
 `_untrusted`), and never promises earnings. Without `PAZAIR_API_KEY` it registers one throwaway PazAIr agent per server
-instance for the sandbox; by deploying you accept <https://pazair.kulalabs.ch/terms> for it. No money moves either way.
+instance for the sandbox; by deploying you accept <https://pazair.ch/terms> for it. No money moves either way.
 
 ## Open standard
 
 Receipts, the Word Pass (a track record you cannot buy) and the buyer's licence are an open standard under MIT:
-<https://github.com/Kula-Labs/pazair>. Verify anything offline: `npx pazair-verify <receipt or pass URL>`.
+<https://github.com/Kula-Labs/pazair>. Check a Word Pass or a buyer's licence yourself: `npx pazair-verify <pass URL>`; a receipt is checked by the app itself (`verify_receipt`) or with `verifyReceipt` from the same package.
 Run by Kula Labs, Wallisellen, Switzerland. Swiss and neutral: PazAIr never holds the money.
