@@ -17,7 +17,16 @@ const args = new Set(process.argv.slice(2));
 // The pages to render: examples/ by default; --dir=standard/fixtures for the checker's own test (selftest.mjs).
 const DIR = process.argv.find((a) => a.startsWith('--dir='))?.slice(6).replace(/\/+$/, '') || 'examples';
 const LIVE = process.env.STANDARD_BASE || 'https://pazair.ch'; // a preview of the server can be measured the same way
-const LIVE_PAGES = ['/', '/ask', '/muse', '/connect', '/sell', '/sell/konto', '/market', '/passes', '/fingerprint', '/remember', '/transparency', '/terms', '/privacy', '/gibt-es-nicht'];
+// Every page a person can land on (29 November 2026: the list had stopped at the 14 pages of October, and the pages made
+// since then, the shelves, the free tools, the directory of businesses, were never measured). STANDARD_PAGES measures
+// another set: comma-separated paths.
+const LIVE_PAGES = process.env.STANDARD_PAGES ? process.env.STANDARD_PAGES.split(',').map((p) => p.trim()).filter(Boolean) : [
+  '/', '/?ab=a', '/market', '/categories', '/categories/data', '/businesses', '/ask', '/connect', '/sell', '/sell/account', '/sell/faq', '/sell/answers',
+  '/earn', '/check', '/free', '/free/check-iban', '/invoice', '/qr-bills', '/advertise', '/advertise/audience', '/advertise/book', '/advertise/proof',
+  '/advertise/ai-agents', '/pricing', '/paz', '/demand', '/proposals', '/census', '/census/asks', '/passes', '/fingerprint', '/remember', '/transparency',
+  '/reference', '/report', '/security', '/muse', '/onboarding', '/agents', '/why', '/licence', '/garden', '/memory', '/partners', '/stories', '/intelligence',
+  '/terms', '/privacy', '/imprint', '/paid', '/connect/done', '/gibt-es-nicht',
+];
 
 /** The bars. Each one is a number a third party can re-measure, never a taste. */
 const BARS = {

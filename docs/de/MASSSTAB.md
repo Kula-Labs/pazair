@@ -12,8 +12,10 @@ Ein Massstab, den nur Menschen prüfen, sinkt mit dem ersten müden Abend. Darum
 - **Dieses Repository:** `standard/check.mjs` rendert jede Seite aus `examples/` in einem echten Browser, bei 390 und
   1440 px, dunkel und hell, ohne Netz, und prüft die Marken in `brand/`. Ein einziger Befund lässt CI scheitern
   (Job `standard` in `.github/workflows/test.yml`).
-- **Die Live-Seite:** `node standard/check.mjs --live` legt dieselben Zahlen an pazair.kulalabs.ch an. Das ist ein
-  Bericht für den Owner, kein CI-Gate, denn die Seite kommt aus einem anderen Repository.
+- **Die Live-Seite:** `node standard/check.mjs --live` legt dieselben Zahlen an pazair.ch an, an jede der 52 Seiten,
+  auf denen ein Mensch landen kann (die Liste steht in `check.mjs`; `STANDARD_PAGES` misst eine andere Auswahl,
+  `STANDARD_BASE` eine Vorschau des Servers). Das ist ein Bericht für den Owner, kein CI-Gate, denn die Seite kommt
+  aus einem anderen Repository.
 - **Der Server** (`Kula-Labs/jobflow-a2a`): `tests/audit-2026-10-14.test.ts` hält für jeden behobenen Befund einen
   Schliesstest.
 
@@ -30,6 +32,17 @@ Commit, der still eine Zahl senkt, wird nicht gemergt.
   die Perspektive. `standard/selftest.mjs` beweist bei jedem Commit, dass nur ein echtes Gegenstück zählt. Der Prüfer
   nimmt damit etwas an, was er vorher ablehnte; darum steht es hier. Auftrag des Owners am 14. Oktober: «ja mach das
   alles» (die Folgepunkte des Audits, `/market` auf dem Handy darunter).
+
+### Nachmessung, 29. November 2026
+
+Die Liste der gemessenen Seiten war bei den 14 Seiten vom Oktober stehen geblieben. Die Seiten, die danach entstanden
+sind (Regale, Gratis-Werkzeuge, Verzeichnis der Betriebe, Werbeseiten, die neue Startseite), hat niemand gemessen.
+Auftrag des Owners am 29. November: «Knüpfe dir auch das Design, UX, UI vor». Die Liste umfasst jetzt alle 52 Seiten.
+Am Stand vor der Korrektur: **255 Befunde** (Tippziele unter 44 px, Schrift unter 12 px, zwei `<main>` auf sechs
+Seiten, eine Seite am Handy 665 px breit, drei Kontraste). Nach der Korrektur im Server
+(`Kula-Labs/jobflow-a2a`, `src/market/polish.ts`, die Schicht `STANDARD`, die jede Seitenhülle trägt): **0 Befunde auf
+52 Seiten in vier Ansichten**, gemessen an einem Nachbau des Servers. Live gilt das nach dem Deploy; `check.mjs --live`
+zeigt es. Keine Zahl wurde gesenkt.
 
 ## Die Zahlen
 
@@ -89,7 +102,7 @@ Aus der Verfassung von ODIN Ω, angewandt auf das, was PazAIr sagt:
 ```bash
 cd standard && npm ci     # einmal: playwright-core, ohne Browser-Download; es nimmt das Chrome der Maschine (CHROME_PATH)
 node check.mjs            # examples/ und brand/; Befunde auf stdout, Exit 1 bei jedem Befund
-node check.mjs --live     # dieselben Zahlen an pazair.kulalabs.ch
+node check.mjs --live     # dieselben Zahlen an pazair.ch, alle 52 Seiten
 node check.mjs --json     # ein JSON-Dokument, zum Beispiel für Kula Flow
 node selftest.mjs         # der Prüfer prüft sich selbst: ein echtes Gegenstück zählt, drei falsche nicht
 ```
