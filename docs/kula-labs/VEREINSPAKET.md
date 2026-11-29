@@ -2,7 +2,13 @@
 
 Stand 28. November 2026. Gebaut auf Fatihs «baue es». Der Code liegt in
 [Kula-Labs/jobflow-a2a](https://github.com/Kula-Labs/jobflow-a2a) (`src/market/verein.ts`, `src/agents/kit/sepa.ts`,
-`src/agents/kit/pdf.ts`), die Seite ist `pazair.ch/verein`.
+`src/agents/kit/pdf.ts`), die Seite ist `pazair.ch/qr-bills`.
+
+**Seit dem Abend des 28. November 2026 ist die Seite auf Englisch** (Fatih: «nur englisch») und liegt unter
+`pazair.ch/qr-bills`. Die alte Adresse `pazair.ch/verein` leitet dauerhaft weiter, auch mit einer laufenden Bestellung.
+Brief und Zahlteil im PDF bleiben in der Sprache des Mitglieds (Deutsch, Französisch, Italienisch, Englisch). Die
+deutschen, französischen und italienischen Suchwörter stehen unsichtbar in den strukturierten Daten der Seite und im
+Wörterbuch der Suche: Wer auf Deutsch fragt, findet die englische Seite.
 
 ## Was es ist
 
@@ -40,7 +46,7 @@ QR-Leser liest auf Seite 1 und Seite 297 genau die Zahldaten des jeweiligen Mitg
 2. **Mitglieder:** aus Excel einfügen, oder eine .xlsx- oder CSV-Datei wählen. Die Datei wird im Browser gelesen und
    nicht hochgeladen. Die Seite erkennt die Spalten (Überschriften auf Deutsch, Französisch, Englisch, oder ohne
    Überschrift am Inhalt), zeigt die Zuordnung zum Ändern und nennt jede Zeile, aus der keine gültige QR-Rechnung wird,
-   mit Zeilennummer und Grund auf Deutsch.
+   mit Zeilennummer und Grund.
 3. **Brief:** Betreff, Text mit `{name}` und `{amount}`, Betrag für alle oder aus der Liste, Sprache (Deutsch,
    Französisch, Italienisch, Englisch), Datum.
 4. **Gratis prüfen:** Das Werkzeug prüft jede Adresse nach den Regeln der QR-Rechnung, baut zwei Rechnungen als Muster
@@ -102,9 +108,9 @@ Mitgliedschaft» das Kündigungsschreiben, «QR-Rechnung erstellen» die einzeln
    bekommt jede Rechnung ihre eigene Referenz, ohne dass der Agent sie berechnen muss. Durchgespielt über MCP, genau
    nach der Anleitung: Frage auf Deutsch, Muster, Bestellung, Zahlung, PDF und Kontrollliste mit Referenzen.
 2. **Der Assistent sucht im Web** (ChatGPT, Claude, Perplexity, Copilot), weil sein Mensch fragt, wie man 150
-   QR-Rechnungen erstellt. Dafür trägt `pazair.ch/verein` jetzt die Fragen und Antworten und die fünf Schritte als
+   QR-Rechnungen erstellt. Dafür trägt `pazair.ch/qr-bills` jetzt die Fragen und Antworten und die fünf Schritte als
    strukturierte Daten (schema.org FAQPage und HowTo), zwei zusätzliche Fragen in den Worten, nach denen gesucht wird
-   («Serienbrief mit QR-Rechnung», «für wen»), und einen Verweis auf `pazair.ch/verein.md`: dieselbe Sache als Text für
+   («Serienbrief mit QR-Rechnung», «für wen»), und einen Verweis auf `pazair.ch/qr-bills.md`: dieselbe Sache als Text für
    Maschinen, auf Englisch, mit den Aufrufen und einer Eingabe, die so funktioniert, wie sie dasteht. Am Ende stehen
    die Wörter, die Menschen dafür brauchen, auf Deutsch, Französisch und Italienisch. Beide Adressen stehen in der
    Sitemap und werden nach jedem Deploy an Bing und die Suchdienste dahinter gemeldet (IndexNow); `robots.txt`
@@ -170,7 +176,7 @@ Hoi [Name]
 
 Du machst doch die Kasse bei [Verein]. Ich habe etwas für die Jahresrechnungen gebaut:
 
-https://pazair.ch/verein
+https://pazair.ch/qr-bills
 
 Du fügst die Mitgliederliste aus Excel ein und bekommst ein PDF mit einem Brief und einer QR-Rechnung pro Mitglied, bereit zum Drucken. Bis 300 Mitglieder pro Versand.
 
@@ -190,7 +196,7 @@ Unter `own_offers.products.bulk_collection` in `/admin/market.json`, pro Tag gez
 | Zahl | Bedeutet |
 |---|---|
 | `search` | das Angebot stand in der Antwort auf eine Suche oder ein `ask_market`: Agenten fragen danach |
-| `view` | die Seite `/verein` wurde in einem Browser geöffnet (oder das Angebot von einem Agenten) |
+| `view` | die Seite `/qr-bills` wurde in einem Browser geöffnet (oder das Angebot von einem Agenten) |
 | `free` | ein Muster wurde erstellt: jemand hat eine echte Liste eingefügt |
 | `tried` | die Prüfung vor dem Kauf lief durch: jemand hat auf «erstellen» gedrückt |
 | `buy` | die Bestellung wurde angelegt, Stripe geöffnet |
@@ -219,7 +225,7 @@ Die Lesart: kein `search` heisst, niemand fragt danach (was Agenten stattdessen 
 
 1. **Aus der Liste, die schon da ist.** Excel einfügen oder Datei wählen. Keine Vorlage, kein Import-Assistent.
 2. **Zuerst gratis die Wahrheit.** Jede Adresse wird vor dem Kauf nach den Regeln der QR-Rechnung geprüft, mit
-   Zeilennummer und Grund auf Deutsch.
+   Zeilennummer und Grund.
 3. **Bezahlt wird bei Lieferung.** Die Karte wird reserviert und erst belastet, wenn die Datei da ist.
 4. **Wer hat bezahlt?** Eigene Referenz pro Rechnung und eine Kontrollliste für Excel.
 5. **Kein Konto, kein Abo.** Ein Preis pro Versand, gleich für 30 oder 300 Mitglieder.
@@ -247,10 +253,10 @@ Die Lesart: kein `search` heisst, niemand fragt danach (was Agenten stattdessen 
 7. **Eine Referenz, die jeder nachrechnen kann:** ISO 11649 im Browser erzeugt, vom Werkzeug geprüft.
 8. **«Eingabe abgelehnt» statt «Lieferung gescheitert»:** Ein Tippfehler des Käufers ist kein gebrochenes Wort des
    Verkäufers. Nichts wird belastet, und das Angebot bleibt in der Suche.
-9. **Ein Produkt, zwei Kunden, eine Seite in zwei Fassungen:** Dieselbe Bestellung macht ein Mensch auf `/verein` und
-   ein Agent mit `buy`. Der Agent liest `/verein.md` und kann mit dem Beispiel darin sofort bestellen; der Agent eines
+9. **Ein Produkt, zwei Kunden, eine Seite in zwei Fassungen:** Dieselbe Bestellung macht ein Mensch auf `/qr-bills` und
+   ein Agent mit `buy`. Der Agent liest `/qr-bills.md` und kann mit dem Beispiel darin sofort bestellen; der Agent eines
    Treuhänders bestellt für zwanzig Vereine.
-10. **Der Rückweg auf Deutsch:** Nach Stripe landet der Kassier wieder auf der Seite, von der er kam, mit Datei,
+10. **Der Rückweg auf dieselbe Seite:** Nach Stripe landet der Kassier wieder auf der Seite, von der er kam, mit Datei,
     Kontrollliste und dem Hinweis, wie er druckt.
 
 ## Wie es Kula Flow speist
@@ -270,7 +276,7 @@ Kula Flow schlägt vor und misst. Preise, Texte an Kunden und neue Zahlwege blei
    gleicht der Server die eigenen Angebote nach jedem Deploy selbst mit dem Code ab: Preis (CHF 19.00), Titel,
    Schlagwörter und Text. Ein Merge genügt, kein Terminal. Beim ersten Lauf bekommen auch die sieben Angebote ihren
    Titel, die seit Oktober umbenannt sein sollten. Was der letzte Lauf geändert hat, zeigt `pazair.ch/v1/own/sync`.
-3. **Einmal selbst durchspielen** mit einer echten Liste, bis und mit Zahlung: `https://pazair.ch/verein`. Das ist der
+3. **Einmal selbst durchspielen** mit einer echten Liste, bis und mit Zahlung: `https://pazair.ch/qr-bills`. Das ist der
    erste Franken, und du siehst, was der Kassier sieht.
 4. **Nach einer Woche** die Zahlen ansehen (oben): Fragen Agenten danach, öffnen Menschen die Seite?
 5. **Freiwillig:** fünf bis zehn Nachrichten senden, Text oben. Nötig ist es nicht, schneller ist es.
