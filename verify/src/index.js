@@ -82,7 +82,10 @@ export async function checkReceipt(doc, origin = 'https://pazair.ch', { fetch: f
   const amount = Number.isFinite(receipt.amount_minor) ? `${(receipt.amount_minor / 100).toFixed(2)} ${String(receipt.currency ?? '').toUpperCase()}` : null;
   const facts = [amount, receipt.delivered_at ? `delivered ${receipt.delivered_at}` : null, receipt.listing ? `listing ${receipt.listing}` : null, receipt.seller ? `seller ${receipt.seller}` : null].filter(Boolean).join(', ');
   if (v.valid) return { verdict: 'valid', issuer: o.host, receipt, ...v, say: `${what}: valid. Signed by ${o.host}: Ed25519 (key ${receipt.kid})${pq}.${facts ? ` ${facts[0].toUpperCase()}${facts.slice(1)}.` : ''}${v.delivery_matches ? ' The delivery next to it is the one signed.' : ''}` };
-  const why = !v.signature_valid ? `its Ed25519 signature does not match the key ${receipt.kid} that ${o.host} publishes` : v.ml_dsa_65 === false ? `its second signature (ML-DSA-65) does not match ${o.host}'s key` : 'the delivery next to it is not the one it signed';
+  // Name the published keys, not the receipt's own kid as if it were published (30 November 2026, review).
+  const published = (Array.isArray(kd.keys) ? kd.keys : []).map((k) => k && k.kid).filter((k) => typeof k === 'string');
+  const known = published.includes(receipt.kid);
+  const why = !v.signature_valid ? (known ? `its Ed25519 signature does not match the key ${receipt.kid} that ${o.host} publishes` : `it names the key ${receipt.kid}, which ${o.host} does not publish (published: ${published.join(', ') || 'none'})`) : v.ml_dsa_65 === false ? `its second signature (ML-DSA-65) does not match ${o.host}'s key` : 'the delivery next to it is not the one it signed';
   return { verdict: 'invalid', issuer: o.host, receipt, ...v, say: `${what}: not valid, ${why}. Do not rely on it.` };
 }
 
