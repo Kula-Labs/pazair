@@ -7,7 +7,7 @@ version the repository states, and for a version it does not have: runs the test
 
 | Package | Version stated in | Published to | Tag left for the record |
 |---|---|---|---|
-| `verify/` | `verify/package.json`, `verify/package-lock.json` | npm `pazair-verify` | `verify-v1.17.0` |
+| `verify/` | `verify/package.json`, `verify/package-lock.json` | npm `pazair-verify` | `verify-v1.17.1` |
 | `issuer/` | `issuer/package.json`, `issuer/package-lock.json` | npm `word-pass-issuer` | `issuer-v1.7.0` |
 | `python/` | `python/pyproject.toml`, `python/src/pazair_verify/__init__.py` | PyPI `pazair-verify` | `python-v1.12.0` |
 
@@ -22,7 +22,7 @@ The packages count on their own: each has its own version.
 3. Check, from any machine:
 
 ```bash
-npx pazair-verify@1.17.0 --version         # 1.17.0
+npx pazair-verify@1.17.1 --version         # 1.17.1
 pipx run pazair-verify --help              # usage, exit 0
 npm view pazair-verify dist.attestations   # provenance present
 ```
@@ -36,7 +36,7 @@ push finds the version still missing and tries again. *Re-run failed jobs* on th
 ## A tag still works
 
 ```bash
-git tag verify-v1.17.0 && git push origin verify-v1.17.0
+git tag verify-v1.17.1 && git push origin verify-v1.17.1
 ```
 
 A tag `verify-v…`, `issuer-v…` or `python-v…` publishes that one package from the tagged commit, with the same jobs and

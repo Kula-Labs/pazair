@@ -88,3 +88,16 @@ test('npx pazair-verify receipt: a file, standard input and inline JSON; exit 0 
     assert.match((await cli(h.origin, ['--help'])).stdout, /npx pazair-verify receipt <file \| - \| receipt JSON> \[origin\] \[--json\]/);
   } finally { rmSync(dir, { recursive: true, force: true }); await h.close(); }
 });
+
+test('a receipt that names a key the issuer does not publish says so and names the published keys (30 November 2026, review)', async () => {
+  const h = await issuer();
+  try {
+    const r = await checkReceipt({ ...RECEIPT, kid: '0000000000000000' }, HOST, { fetch: reroute(h.origin) });
+    assert.equal(r.verdict, 'invalid');
+    const published = P.keys_document.keys.map((k) => k.kid);
+    assert.match(r.say, /names the key 0000000000000000, which tides\.example-harbour\.com does not publish/);
+    for (const k of published) assert.ok(r.say.includes(k), `names the published key ${k}`);
+    const tampered = await checkReceipt({ ...RECEIPT, amount_minor: (RECEIPT.amount_minor ?? 0) + 1 }, HOST, { fetch: reroute(h.origin) });
+    assert.match(tampered.say, new RegExp(`does not match the key ${RECEIPT.kid} that tides\\.example-harbour\\.com publishes`));
+  } finally { await h.close(); }
+});
