@@ -1,0 +1,44 @@
+# Check a public MCP server in your own CI, with the report card of https://pazair.ch/check:
+#
+#   - uses: Kula-Labs/pazair/check@main
+#     with:
+#       url: https://example.com/mcp
+#       min-score: 80            # optional; without it the step never fails on the score
+#
+# The step runs the command line that is checked in next to this folder (verify/bin/cli.js, `npx pazair-verify check`):
+# no install, no dependency, only the Node of the runner (20 or later; GitHub's own runners have it). It makes the first
+# calls a client makes (initialize, server/discover, tools/list), reads /llms.txt, prints the report to the log and, as a
+# table, to the job summary. Every request goes from the runner to the host you name; nothing is sent to PazAIr.
+# PazAIr's own list of what an agent reads first, not a certificate and not a security audit.
+# For a server behind a key, call the command line itself with --header (see verify/README.md).
+name: PazAIr check
+description: The report card of pazair.ch/check for a public MCP server. PazAIr's own list, not a certificate and not a security audit.
+inputs:
+  url:
+    description: The https address of the MCP endpoint, e.g. https://example.com/mcp. A public host name, the standard port.
+    required: true
+  min-score:
+    description: The step fails when the score is below this number (0 to 100). With 0, the default, it never fails on the score.
+    required: false
+    default: '0'
+outputs:
+  score:
+    description: The score, 0 to 100. Empty when the host's robots.txt asks PazAIr-check not to call the address.
+    value: ${{ steps.check.outputs.score }}
+  grade:
+    description: A, B, C, D or F, or closed when the server asks for sign-in before the first call. Empty when the host was not checked.
+    value: ${{ steps.check.outputs.grade }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        # The inputs reach the command as environment variables, never as text of the script.
+        PAZAIR_CHECK_HOME: ${{ github.action_path }}
+        PAZAIR_CHECK_URL: ${{ inputs.url }}
+        PAZAIR_CHECK_MIN: ${{ inputs.min-score }}
+      run: |
+        command -v node >/dev/null || { echo "::error title=PazAIr check::Node 20 or later is needed on the runner (actions/setup-node)."; exit 1; }
+        # GITHUB_ACTION_PATH is the same folder as github.action_path, and inside a container job it is the one that exists there.
+        node "${GITHUB_ACTION_PATH:-$PAZAIR_CHECK_HOME}/../verify/bin/cli.js" check "$PAZAIR_CHECK_URL" --min="$PAZAIR_CHECK_MIN" --github

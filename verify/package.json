@@ -1,7 +1,7 @@
 {
   "name": "pazair-verify",
-  "version": "1.15.0",
-  "description": "Verify Word Passes, receipts, Merkle proofs and Remember (the chain of daily roots, Ed25519 + ML-DSA-65): checked by anyone, for any issuer, without trusting it. Zero dependencies.",
+  "version": "1.16.0",
+  "description": "Verify Word Passes, receipts, Merkle proofs and Remember (the chain of daily roots, Ed25519 + ML-DSA-65): checked by anyone, for any issuer, without trusting it. Also: `check <url>`, PazAIr's report card for your own MCP server. Zero dependencies.",
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -43,6 +43,7 @@
     "agent-trust",
     "a2a",
     "mcp",
+    "mcp-server",
     "reputation",
     "receipts",
     "ed25519",
