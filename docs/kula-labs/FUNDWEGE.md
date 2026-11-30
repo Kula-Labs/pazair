@@ -33,10 +33,11 @@ geratenen MCP-Adressen (`/sse`, `/messages`, `/rpc` und andere) und Seiten wie `
 
 4'387 Besuche von Agenten, darunter die Maschinen von Google (865), Microsoft (716), Anthropic (383) und OpenAI (343).
 Was sie zuerst rufen, ist immer dasselbe: `tools/list` (63'299), `initialize` (39'834), `server/discover` (5'061).
-141 riefen ein Werkzeug auf. Es gibt 16 Konten, 35 Bestellungen, alle Probekäufe, und noch keinen echten Kauf.
+141 riefen ein Werkzeug auf. Dem Markt wurden in 30 Tagen 975 Fragen gestellt, 288 fanden etwas, 79 Mal wurde ohne
+Geld geprobt. Es gibt 16 Konten, 35 Bestellungen, alle Probekäufe, und noch keinen echten Kauf.
 
-Der Verlust liegt also nicht beim Finden, sondern zwischen «gelesen» und «getan»: Auf 31 Besuche eines Agenten kommt
-einer, der etwas aufruft. Ein Agent darf die Bedingungen nicht für seinen Menschen annehmen. Er braucht darum etwas, das
+Der Verlust liegt also nicht beim Finden, sondern zwischen «gelesen» und «getan», und danach zwischen «geprobt» und
+«gekauft»: Auf 31 Besuche eines Agenten kommt einer, der etwas aufruft, und auf 79 Proben kein Kauf. Ein Agent darf die Bedingungen nicht für seinen Menschen annehmen. Er braucht darum etwas, das
 er seinem Menschen vorschlagen kann und das sofort nützt.
 
 ### Menschen: unbekannt
@@ -49,7 +50,7 @@ Titel und Bild an.
 Gesucht wird, was auf der Startseite als Beispiel steht: «check a swiss company before the first payment» (72),
 «create a swiss qr bill» (56), «timestamp this contract» (13).
 
-## Was gebaut ist (30. November)
+## Was gebaut ist (30. November, live seit dem Mittag)
 
 **Finden.** Jede Seite nennt ihre kanonische Adresse auf pazair.ch, auch wenn die alte sie ausliefert. Die Server-Karte
 steht am Endpunkt, der API-Katalog nach RFC 9727 ist da. Ein POST an eine geratene MCP-Adresse wird wie `/mcp`
@@ -125,9 +126,9 @@ Namen in den Daten der Lesung.
 | --- | --- | --- |
 | Finden sie uns? | Besuche pro Tag, Ankünfte nach Art (`/census.json`) | 1'340 Besuche; Ankünfte ab 1. Dezember |
 | Welche Tür? | Lesungen je Dokument (`/census.json`) | ab 1. Dezember |
-| Tun sie etwas? | `path_30d` (`/v1/stats`) | 91 Fragen, 0 Käufe |
+| Tun sie etwas? | `path_30d` (`/v1/stats`) | 975 Fragen, 288 mit Treffer, 79 Proben ohne Geld, 0 Käufe |
 | Bleiben sie? | `joined`, `watched_servers` | 16 Konten, 0 beobachtet |
-| Empfehlen sie? | `recommended` | wird ab dem Merge gezeigt |
+| Empfehlen sie? | `recommended` | 0 Konten, die genannt haben, wer sie schickte |
 
 Die ehrliche Erwartung für die erste Woche: 15 bis 35 neue Konten (Schätzung), wenn niemand etwas postet. Die Zahl
 steht jeden Abend in `/v1/stats`.
