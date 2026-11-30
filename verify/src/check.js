@@ -53,21 +53,25 @@ function rpcOf(text) {
  * The body, at most CHECK_MAX_BYTES. An event stream is left as soon as it carried the answer: some servers keep it
  * open, and waiting for its end would turn a server that answered into one that did not.
  */
-async function read(r) {
-  if (!r.body || Number(r.headers.get('content-length') ?? 0) > CHECK_MAX_BYTES) { await r.body?.cancel().catch(() => {}); return ''; }
+async function read(r, cut = false) {
+  if (!r.body || (!cut && Number(r.headers.get('content-length') ?? 0) > CHECK_MAX_BYTES)) { await r.body?.cancel().catch(() => {}); return ''; }
   const stream = (r.headers.get('content-type') ?? '').includes('text/event-stream'), reader = r.body.getReader(), dec = new TextDecoder();
-  let t = '';
+  let t = '', done = 0, answer = '';
   try {
     for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
+      const { done: end, value } = await reader.read();
+      if (end) break;
       t += dec.decode(value, { stream: true });
-      if (t.length > CHECK_MAX_BYTES) { t = ''; break; }
-      if (stream && /\r?\n\r?\n/.test(t) && rpcOf(t)) break;
+      if (t.length > CHECK_MAX_BYTES) { t = cut ? t.slice(0, CHECK_MAX_BYTES) : ''; break; }
+      if (!stream) continue;
+      // Each event is looked at once, as it completes: a stream that never carries the answer costs no more than its length.
+      const sep = /\r?\n\r?\n/g; sep.lastIndex = done;
+      for (let m = sep.exec(t); m; m = sep.exec(t)) { const event = t.slice(done, m.index); done = sep.lastIndex; if (rpcOf(event)) { answer = event; break; } }
+      if (answer) break;
     }
   } catch { /* what arrived, counts */ }
   await reader.cancel().catch(() => {});
-  return t;
+  return answer || t;
 }
 
 async function rpc(f, url, method, params, o = {}) {
@@ -90,6 +94,13 @@ const text = async (f, url, accept, plain = false) => {
   } catch { return ''; }
 };
 
+/** A rule of a robots.txt as a pattern: `*` stands for any characters, `$` at the end for the end of the address (RFC 9309). */
+const robotsRule = (rule) => {
+  if (rule.length > 200 || rule.split('*').length > 8) return null;
+  const end = rule.endsWith('$'), body = (end ? rule.slice(0, -1) : rule).split('*').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+  try { return new RegExp('^' + body + (end ? '$' : '')); } catch { return null; }
+};
+
 /**
  * Does the host ask not to be called? Its robots.txt is the place a host says so by itself, without writing to anyone:
  * a group for PazAIr-check is kept to always; the group for everyone (*) only where the check comes unasked (`general`).
@@ -98,27 +109,33 @@ const text = async (f, url, accept, plain = false) => {
 export function robotsRefuses(robots, path, general = false) {
   const groups = [];
   let g = null, open = false;
-  for (const raw of String(robots).split(/\r?\n/)) {
+  for (const raw of robots.replace(/^﻿/, '').split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, '').trim(), i = line.indexOf(':');
     if (i < 1) continue;
     const k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
     if (k === 'user-agent') { if (!g || !open) { g = { agents: [], rules: [] }; groups.push(g); open = true; } g.agents.push(v.toLowerCase()); }
     else if ((k === 'disallow' || k === 'allow') && g) { open = false; if (v) g.rules.push([k === 'allow', v]); }
   }
-  const mine = groups.filter((x) => x.agents.some((a) => a.replace(/\/.*$/, '') === 'pazair-check'));
-  const use = mine.length ? mine : general ? groups.filter((x) => x.agents.includes('*')) : [];
+  const mine = groups.filter(x => x.agents.some(a => a.replace(/\/.*$/, '') === 'pazair-check'));
+  const use = mine.length ? mine : general ? groups.filter(x => x.agents.includes('*')) : [];
   let best = -1, allow = true;
-  for (const x of use) for (const [ok, rule] of x.rules) {
-    const p = rule.replace(/\*.*$/, '').replace(/\$$/, '');
-    if (path.startsWith(p) && (p.length > best || (p.length === best && ok))) { best = p.length; allow = ok; }
-  }
+  for (const x of use) for (const [ok, rule] of x.rules) { const r = robotsRule(rule); if (r?.test(path) && (rule.length > best || (rule.length === best && ok))) { best = rule.length; allow = ok; } }
   return !allow;
 }
 
-/** Read the host's robots.txt and say whether it refuses this address. No file, or one that cannot be read, refuses nothing. */
+/**
+ * Read the host's robots.txt and say whether it refuses this address. Redirects of the file are followed; no file
+ * refuses nothing; a file the server cannot give (a server error) refuses everything, as RFC 9309 asks. A host that
+ * cannot be reached at all refuses only where the check comes unasked: asked for by its owner, the check itself will
+ * say that the server does not answer.
+ */
 export async function checkRefused(target, f = fetch, general = false) {
-  const t = await text(f, `${target.origin}/robots.txt`, 'text/plain', true);
-  return !!t && !/^[<{[]/.test(t) && robotsRefuses(t, target.pathname || '/', general);
+  let r;
+  try { r = await f(`${target.origin}/robots.txt`, { redirect: 'follow', signal: AbortSignal.timeout(CHECK_TIMEOUT_MS), headers: { accept: 'text/plain', 'user-agent': CHECK_UA } }); } catch { return general; }
+  if (r.status >= 500) { await r.body?.cancel().catch(() => {}); return true; }
+  if (r.status !== 200 || /json|html|xml/i.test(r.headers.get('content-type') ?? '')) { await r.body?.cancel().catch(() => {}); return false; }
+  const t = (await read(r, true)).trim();
+  return !!t && !/^[<{[]/.test(t) && robotsRefuses(t, (target.pathname || '/') + target.search, general);
 }
 
 /**
@@ -138,8 +155,9 @@ export async function checkAgent(target, f = fetch) {
   ]);
   const modern = !!disc?.speaks, onlyModern = !init && modern, first = init ?? (modern ? disc.result : null), wall = status === 401 || status === 403;
   add('answers initialize over https', 25, first ? 25 : wall ? 8 : 0, init ? 'yes' : onlyModern ? `yes, as ${MODERN} (server/discover, no handshake)` : why || (status >= 300 && status < 400 ? `redirect (HTTP ${status}), not followed` : `HTTP ${status}, no JSON-RPC result`), wall ? 'An agent that arrives without a key learns nothing. Let initialize and tools/list answer without one and ask for the key only when a tool is called.' : 'The address must answer a JSON-RPC initialize by POST with a result, as JSON or as an event stream (Streamable HTTP). Give the endpoint itself, not the website.');
-  const pv = String(init?.protocolVersion ?? '');
-  add('speaks a current protocol version', 5, onlyModern ? 5 : !init ? 0 : CURRENT.includes(pv) || pv > CURRENT[0] ? 5 : pv === PREVIOUS ? 3 : 2, onlyModern ? MODERN : pv || 'none', `Answer initialize with protocolVersion ${CURRENT[0]} or newer.`);
+  // What a server says about itself is cut to what it can be: a date.
+  const pv = String(init?.protocolVersion ?? '').slice(0, 20), dated = /^\d{4}-\d{2}-\d{2}$/.test(pv);
+  add('speaks a current protocol version', 5, onlyModern ? 5 : !init ? 0 : dated && pv >= CURRENT[0] ? 5 : pv === PREVIOUS ? 3 : 2, onlyModern ? MODERN : pv || 'none', `Answer initialize with protocolVersion ${CURRENT[0]} or newer.`);
   add(`answers the ${MODERN} revision`, 10, modern ? 10 : 0, modern ? `yes: server/discover names ${disc.result.supportedVersions.slice(0, 6).map((v) => String(v).slice(0, 10)).join(', ')}` : first ? 'no: server/discover gave no supportedVersions' : 'no answer', `MCP ${MODERN} has no handshake: a client opens with server/discover and names the version in the MCP-Protocol-Version header and in params._meta. Answer it with supportedVersions, next to initialize for older clients (a "dual-era" server). A client of the new revision that meets only the handshake has to fall back, and some do not.`);
   const si = init?.serverInfo ?? first?._meta?.['io.modelcontextprotocol/serverInfo'] ?? first?.serverInfo ?? {};
   add('names itself', 5, si.name && si.version ? 5 : si.name ? 3 : 0, si.name ? `${String(si.name).slice(0, 60)}${si.version ? ' ' + String(si.version).slice(0, 20) : ''}` : 'no serverInfo', 'Return serverInfo with name and version, so a client can tell which server and which release it reached.');

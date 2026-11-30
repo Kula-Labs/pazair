@@ -73,7 +73,7 @@ async function harbour(o = {}) {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const f = (url, init = {}) => {
     assert.ok(String(url).startsWith(`${HOST}/`), `only the host that was named is called, not ${url}`);
-    assert.equal(init.redirect, 'manual', 'no redirect is ever followed');
+    assert.equal(init.redirect, String(url).endsWith('/robots.txt') ? 'follow' : 'manual', 'no redirect is followed, except for robots.txt, as RFC 9309 asks');
     return fetch(origin + String(url).slice(HOST.length), init);
   };
   const close = () => new Promise((ok) => { server.closeAllConnections(); server.close(ok); });
@@ -268,6 +268,13 @@ test('robots.txt: a group for PazAIr-check is kept to always, the group for ever
   assert.equal(robotsRefuses('User-agent: PazAIr-check\nDisallow: /mcp\nAllow: /mcp', '/mcp'), false);
   assert.equal(robotsRefuses('User-agent: PazAIr-check\nDisallow:', '/mcp'), false);
   assert.equal(robotsRefuses('', '/mcp', true), false); assert.equal(robotsRefuses('Sitemap: https://x/sitemap.xml', '/mcp', true), false);
+  // The marks of RFC 9309: * stands for anything, $ for the end of the address.
+  assert.equal(robotsRefuses('User-agent: *\nAllow: /$\nDisallow: /', '/mcp', true), true); assert.equal(robotsRefuses('User-agent: *\nAllow: /$\nDisallow: /', '/', true), false);
+  assert.equal(robotsRefuses('User-agent: *\nDisallow: /\nAllow: /*.html', '/mcp', true), true); assert.equal(robotsRefuses('User-agent: *\nDisallow: /\nAllow: /*.html', '/a/b.html', true), false);
+  assert.equal(robotsRefuses('User-agent: PazAIr-check\nDisallow: /*/mcp$', '/v1/mcp'), true); assert.equal(robotsRefuses('User-agent: PazAIr-check\nDisallow: /*/mcp$', '/v1/mcp/x'), false);
+  // A file the server cannot give refuses everything; a host that cannot be reached refuses only where the check comes unasked.
+  const gives = (status) => async () => new Response('x', { status }), gone = async () => { throw new Error('down'); };
+  assert.equal(await checkRefused(U, gives(503)), true); assert.equal(await checkRefused(U, gives(404)), false); assert.equal(await checkRefused(U, gone), false); assert.equal(await checkRefused(U, gone, true), true);
   // Read from the host: no file, or a web page in its place, refuses nothing.
   const says = async (robots, general) => { const h = await harbour({ robots }); try { return await checkRefused(U, h.f, general); } finally { await h.close(); } };
   assert.equal(await says('User-agent: PazAIr-check\nDisallow: /'), true);

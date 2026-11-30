@@ -50,11 +50,15 @@
     "merkle",
     "bitcoin",
     "stellar",
-    "pazair"
+    "pazair",
+    "model-context-protocol",
+    "mcp-check",
+    "agent-marketplace",
+    "llms-txt"
   ],
   "author": "Kula Labs (https://kulalabs.ch)",
   "license": "MIT",
-  "homepage": "https://github.com/Kula-Labs/pazair/tree/main/verify",
+  "homepage": "https://pazair.ch/check",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kula-Labs/pazair.git",
