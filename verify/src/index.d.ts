@@ -70,6 +70,33 @@ export function ridgesOf(delivered: number): number;
 /** The reference drawing, the same bytes for the same input. */
 export function fingerprintSvg(codeword: Fingerprint | string, record?: FingerprintRecord, opts?: { size?: number; ink?: string; gold?: string; background?: string }): string;
 
+// The report card for a public MCP server: the check of https://pazair.ch/check, run from here. PazAIr's own list of
+// what an agent reads first, not a certificate and not a security audit.
+export const CHECK_UA: string;
+export const CHECK_TIMEOUT_MS: number;
+export const CHECK_MAX_BYTES: number;
+export const TOKENS_LIGHT: number;
+export const TOKENS_FAIR: number;
+export const TOKENS_HEAVY: number;
+export type CheckRow = { check: string; points: number; of: number; ok: boolean; found: string; fix?: string };
+/** 'closed' is not a mark: the server asks for sign-in before the first call, so only its door could be measured. */
+export type CheckResult = { url: string; score: number; grade: 'A' | 'B' | 'C' | 'D' | 'F' | 'closed'; checks: CheckRow[]; server?: { name?: string; version?: string; protocol?: string; tools: number; tokens?: number; modern?: boolean } };
+export type CheckFetch = (url: string, init?: RequestInit) => Promise<Response>;
+/** The address as it will be called, or the reason it is refused: public https with a host name, the standard port, no credentials. */
+export function checkTarget(raw: unknown, own?: (href: string) => boolean): { url: URL } | { error: string };
+/** Does this robots.txt ask not to be called at this path? A group for PazAIr-check always counts, the group for everyone (*) only with `general`. */
+export function robotsRefuses(robots: string, path: string, general?: boolean): boolean;
+/** Reads the host's robots.txt. No file, or one that cannot be read, refuses nothing. */
+export function checkRefused(target: URL, f?: CheckFetch, general?: boolean): Promise<boolean>;
+/** The check itself. Never throws: what cannot be reached is a failed row with the reason. */
+export function checkAgent(target: URL, f?: CheckFetch): Promise<CheckResult>;
+/** Address, robots.txt and check in one call. `headers` are sent to the given address only; the result names them in `sent_headers`, never their values. */
+export function checkMcpServer(raw: unknown, opts?: { fetch?: CheckFetch; headers?: Record<string, string>; own?: (href: string) => boolean; general?: boolean }): Promise<{ error: string } | { url: string; refused: true; what: string; say: string } | (CheckResult & { what: string; sent_headers?: string[] })>;
+/** The result for a person: grade, score of 100, one line per row, the fix under every row that lost points. */
+export function sayCheck(result: Awaited<ReturnType<typeof checkMcpServer>> | CheckResult): string;
+/** The same as a Markdown table, for a job summary. What the server said is shown as code. */
+export function checkMarkdown(result: Awaited<ReturnType<typeof checkMcpServer>> | CheckResult): string;
+
 // The second signature (SPEC section 16).
 /** { signed: false } without pq_sig; valid true / false, or null when it cannot be checked here (library missing, key not published). */
 export function verifyPqSignature(obj: Record<string, unknown>, pqKeys?: PqKey[], opts?: { anchoredBefore?: string }): Promise<{ signed: boolean; valid: boolean | null }>;

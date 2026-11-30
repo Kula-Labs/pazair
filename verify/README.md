@@ -101,6 +101,85 @@ const r = await checkVisit('https://pazair.ch');   // r.verdict: match | diverge
 if (r.verdict === 'match') await signGuestbook('https://pazair.ch', process.env.PAZAIR_KEY, r.entry);
 ```
 
+## Check your own MCP server
+
+```sh
+npx pazair-verify check https://example.com/mcp
+```
+
+Give the https address of your MCP endpoint. The command makes the first calls a client makes (`initialize`,
+`server/discover`, `tools/list`), reads `/llms.txt` on the same host, and prints a score of 100 with one line per row:
+what was found, and for each row that lost points, how to fix it. This is the output for PazAIr's own server on
+30 November 2026:
+
+```
+$ npx pazair-verify check https://pazair.ch/mcp
+https://pazair.ch/mcp: grade A, 94 of 100.
+  25/25  answers initialize over https: yes
+   5/5   speaks a current protocol version: 2025-06-18
+  10/10  answers the 2026-07-28 revision: yes: server/discover names 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05, 2024-10-07
+   5/5   names itself: pazair 0.3.0
+  10/10  tells the agent what it is for: 3141 characters of instructions
+  10/10  lists its tools without a key: 23 tools
+  10/10  every tool says what it does: 23 of 23
+   5/5   every parameter has a type and a description: 109 of 109
+   4/10  its list of tools is light to carry: about 8,055 tokens for 23 tools, before the first call
+         fix: A client loads the whole list into the model's context in every conversation, and its user pays for it each time. Up to 4,000 tokens is light. Offer a short core list and let the rest be found through a search tool, and cut descriptions that repeat the schema.
+   5/5   says where to sign in: open: the first calls need no sign-in
+   5/5   has a guide for models at /llms.txt: yes
+PazAIr's own list of what an agent reads first when it meets an MCP server. Not a certificate and not a security audit. The same check runs at https://pazair.ch/check.
+```
+
+**What it measures.** Eleven rows that add up to 100: the first call is answered over https (25), a current protocol
+version (5), the 2026-07-28 revision without a handshake (10), a name and a version (5), instructions (10), the list of
+tools without a key (10), a description for every tool (10), a type and a description for every parameter (5), the
+weight of the tool list in tokens (10; up to 4,000 is light), where to sign in when a call is turned away (5), a guide
+at `/llms.txt` (5). The grade is A from 90, B from 75, C from 60, D from 40, F below that, and `closed` when the server
+asks for sign-in before the first call, so that only its door could be measured.
+
+**What it is not.** It is PazAIr's own list, not a certificate and not a security audit. The score says how much an
+agent can read when it arrives. It does not say that a tool works, or that the server is safe.
+
+**How it asks.** Every request goes from your machine to the host you name; nothing is sent to PazAIr. Only public
+https addresses with a host name and the standard port are called. The check names itself
+(`User-Agent: PazAIr-check/1 (+https://pazair.ch/check)`), follows no redirect, waits at most six seconds per call and
+closes the session it opened. If the host's `robots.txt` has a group for `PazAIr-check` that disallows the address, the
+endpoint is not called: the command says so and ends with 0. The same check runs as a page at <https://pazair.ch/check>.
+
+| Option | |
+|---|---|
+| `--min=80` | exit code 1 when the score is below 80 (0 to 100) |
+| `--json` | the raw result as JSON, nothing else: `{ url, score, grade, checks: [{ check, points, of, ok, found, fix? }], server }` |
+| `--header "Name: value"` | for a server behind a key; may be given more than once. The value is sent only to the address you give, on the calls to it: never to PazAIr, not with `/robots.txt` or `/llms.txt`. The report then names the header and describes the server as it answers with it. In CI, take the value from a secret. |
+| `--github` | in GitHub Actions: also a Markdown table in the job summary, and the step outputs `score` and `grade` |
+
+Exit codes: 0 the check ran, whatever the score; 1 the score is below `--min`; 2 usage, or an address that is refused.
+
+In CI, as a GitHub Action. It runs the command line checked in to this repository with the Node of the runner, without
+an install:
+
+```yaml
+jobs:
+  mcp-server:
+    runs-on: ubuntu-latest
+    steps:
+      - id: card
+        uses: Kula-Labs/pazair/check@main
+        with:
+          url: https://example.com/mcp
+          min-score: 80          # optional; the default 0 never fails on the score
+      - run: echo "grade ${{ steps.card.outputs.grade }}, ${{ steps.card.outputs.score }} of 100"
+```
+
+The report is printed to the log and, as a table, to the job summary. The step fails when the score is below
+`min-score`, or when the address is refused.
+
+```js
+import { checkMcpServer, sayCheck } from 'pazair-verify';
+const r = await checkMcpServer('https://example.com/mcp');   // { url, score, grade, checks, server, what } or { error } or { refused: true }
+console.log(sayCheck(r));
+```
+
 ## Fingerprint: two prints, 55 of 64 symbols apart
 
 Every pass carries a fingerprint (SPEC section 15): a Reed-Solomon codeword over `sha256(origin, agent, first anchored
@@ -173,6 +252,7 @@ console.log(await verifyReceipt(receipt, { delivery }));
 | `resolveDidWeb(did, fetch?)`, `didWebUrl(did)`, `multikeyOf(x)`, `multikeyToX(multibase)`, `base58btcEncode`/`base58btcDecode` | did:web, Multikey (Ed25519) and base58btc, the pieces of section 18 |
 | `verifyLicence(licence, { keys?, pqKeys?, now? })` / `checkLicence(url, { fetch?, now? })` | Section 19, the buyer's licence from an apprenticeship: both signatures, the rules of its level (a signed licence under its pass mark is invalid), whether it is current; `checkLicence` reads a licence URL against the issuer's own keys (`npx pazair-verify licence <url>`) |
 | `verifyMotive(receipt, motive, { keys?, goal? })` / `verifyGoalEnd(end, motives?, { keys? })` | Section 20, the why: the receipt names the motive the buyer gave, for this order, buyer and listing, stated before the delivery (and, given the principal's own text, for this goal); the goal's end names every motive held for it, none stated after the end; both return `{ valid, covers, reasons }` |
+| `checkMcpServer(url, { fetch?, headers? })` / `checkAgent(url, fetch?)`, `checkTarget(url)`, `checkRefused(url, fetch?)`, `sayCheck(result)`, `checkMarkdown(result)` | not a verification: PazAIr's report card for a public MCP server (`npx pazair-verify check <url>`). The address rule, the robots.txt rule, the eleven rows, and the result as text or as a Markdown table |
 | `leafOf(pass)`, `canonical(obj)`, `sha256hex(s)` | the building blocks of the spec |
 | `fetchKeys(origin?)` | the issuer's keys from `/.well-known/pazair-receipts.json` |
 

@@ -13,7 +13,7 @@ authors = [{ name = "Kula Labs", email = "hallo@kulalabs.ch" }]
 requires-python = ">=3.9"
 dependencies = ["cryptography>=41"]
 keywords = ["word-pass", "ai-agents", "agent-trust", "a2a", "mcp", "ed25519", "merkle", "bitcoin", "stellar"]
-urls = { Homepage = "https://github.com/Kula-Labs/pazair/tree/main/python", Repository = "https://github.com/Kula-Labs/pazair", Issues = "https://github.com/Kula-Labs/pazair/issues", Specification = "https://github.com/Kula-Labs/pazair/blob/main/SPEC.md" }
+urls = { Homepage = "https://pazair.ch", Repository = "https://github.com/Kula-Labs/pazair", Issues = "https://github.com/Kula-Labs/pazair/issues", Specification = "https://github.com/Kula-Labs/pazair/blob/main/SPEC.md" }
 
 [project.scripts]
 pazair-verify = "pazair_verify:main"

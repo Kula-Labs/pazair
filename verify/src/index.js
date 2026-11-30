@@ -414,6 +414,10 @@ export { GENESIS, headOf, recomputeChain, verifyLink, verifyRememberDocument, ch
 // The guest book, the visitor's side: check what you can recompute, then sign it if you choose (docs/BESUCHERBUCH.md in Kula-Labs/jobflow-a2a).
 export { PROFILES as GUESTBOOK_PROFILES, versionOf, checkVisit, signGuestbook } from './guestbook.js';
 
+// The report card for a public MCP server, the check of https://pazair.ch/check run from here (npx pazair-verify check <url>).
+// PazAIr's own list of what an agent reads first, not a certificate and not a security audit.
+export { CHECK_UA, CHECK_TIMEOUT_MS, CHECK_MAX_BYTES, TOKENS_LIGHT, TOKENS_FAIR, TOKENS_HEAVY, checkTarget, robotsRefuses, checkRefused, checkAgent, checkMcpServer, sayCheck, checkMarkdown } from './check.js';
+
 // The second signature (SPEC section 16): ML-DSA-65 on passes, receipts and holder proofs; checked when @noble/post-quantum is installed.
 export { loadMlDsa, verifyMlDsa, pqKid, verifyPqSignature } from './pq.js';
 import { verifyPqSignature } from './pq.js';

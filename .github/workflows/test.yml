@@ -50,6 +50,24 @@ jobs:
         with: { python-version: '${{ matrix.python }}' }
       - run: pip install cryptography
       - run: python -m unittest discover -s tests
+  check-action:   # the action in check/, used the way another repository uses it (Kula-Labs/pazair/check@main), on PazAIr's own server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - id: card
+        uses: ./check
+        with: { url: 'https://pazair.ch/mcp' }
+      - run: test -n "$GRADE" && test "$SCORE" -ge 0 && test "$SCORE" -le 100   # the step set both outputs; no score is demanded here, so a slow day of the site does not fail this repository
+        env: { SCORE: '${{ steps.card.outputs.score }}', GRADE: '${{ steps.card.outputs.grade }}' }
+  publish-plan:   # what a push to main and what a tag publish (.github/scripts/publish-plan.mjs), against made-up registries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: node --test .github/scripts/publish-plan.test.mjs   # also: every file that states a package's version states the same one
   standard:
     runs-on: ubuntu-24.04   # Playwright 1.56 has no Chromium for Ubuntu 26.04 (the new ubuntu-latest)
     defaults: { run: { working-directory: standard } }

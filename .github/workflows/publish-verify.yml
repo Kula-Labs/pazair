@@ -1,50 +1,98 @@
-# Publishes when a tag is pushed:
-#   verify-v1.6.1 -> npm pazair-verify    issuer-v1.1.0 -> npm word-pass-issuer    python-v1.6.1 -> PyPI pazair-verify
-# npm: trusted publishing (OIDC), configured per package on npmjs.com. The very first version of a new package is
-# published by hand (npm publish --access public --provenance=false), see RELEASING.md.
-# PyPI: trusted publishing only (no token). Release steps: RELEASING.md.
+# Publishes npm pazair-verify (verify/), npm word-pass-issuer (issuer/) and PyPI pazair-verify (python/).
+# Two ways in, and both run the same jobs with the same steps:
+#   a push to main   a package whose version in the repository its registry does not have yet is tested, built and
+#                    published, and the matching tag (verify-v1.16.0) is left on that commit for the record. Merging a
+#                    pull request that raises a version is the whole release.
+#   a tag            verify-v1.6.1 -> npm pazair-verify    issuer-v1.1.0 -> npm word-pass-issuer    python-v1.6.1 -> PyPI pazair-verify
+#                    The tag must name the version the package states.
+# A version its registry already has is not published again: the run says so and ends green.
+# Which packages a run publishes is decided by .github/scripts/publish-plan.mjs and by nothing else (tested in test.yml).
+#
+# npm: trusted publishing (OIDC), configured per package on npmjs.com for this workflow file. The very first version of
+# a new package is published by hand (npm publish --access public --provenance=false), see RELEASING.md.
+# PyPI: trusted publishing only (no token), for this workflow file and the environment pypi. Release steps: RELEASING.md.
 name: publish
 on:
   push:
+    branches: [main]
     tags: ['verify-v*', 'issuer-v*', 'python-v*']
 permissions:
   contents: read
+# Pushes to main publish one after the other, so two merges in a row do not both find a version missing. A tag waits
+# only for a run of the same tag.
+concurrency:
+  group: publish-${{ github.ref_type == 'tag' && github.ref_name || 'main' }}
+  cancel-in-progress: false
 jobs:
-  npm:
-    if: ${{ !startsWith(github.ref_name, 'python-v') }}
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      npm: ${{ steps.plan.outputs.npm }} # the folders that go to npm, a JSON list: ["verify"], ["verify","issuer"] or []
+      python: ${{ steps.plan.outputs.python }} # "true" when python/ goes to PyPI
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - id: plan
+        run: node .github/scripts/publish-plan.mjs
+  npm:
+    needs: plan
+    if: ${{ needs.plan.outputs.npm != '' && needs.plan.outputs.npm != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.plan.outputs.npm) }}
     permissions:
-      contents: read
+      contents: write # only for the tag a release from main leaves for the record
       id-token: write # trusted publishing and provenance: anyone can see the package was built from this repository
+    env:
+      DIR: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 } # no registry-url: its generated .npmrc token line would shadow OIDC
       - run: npm install -g npm@11 # trusted publishing needs npm 11.5 or later
-      - name: package from the tag
-        run: echo "DIR=${GITHUB_REF_NAME%%-v*}" >> "$GITHUB_ENV"
       - run: npm test
-        working-directory: ${{ env.DIR }}
-      - run: test "${DIR}-v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-        working-directory: ${{ env.DIR }}
+        working-directory: ${{ matrix.dir }}
+      - name: a tag names the version of its package
+        if: ${{ github.ref_type == 'tag' }}
+        run: test "${DIR}-v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+        working-directory: ${{ matrix.dir }}
       # Trusted publishing (OIDC): no token. A NODE_AUTH_TOKEN, even an empty one, would stop npm from using OIDC.
       - run: npm publish --provenance --access public
-        working-directory: ${{ env.DIR }}
+        working-directory: ${{ matrix.dir }}
+      - name: the tag of a release from main, for the record
+        if: ${{ github.ref_type == 'branch' }}
+        run: bash ../.github/scripts/tag-release.sh "${DIR}-v$(node -p 'require("./package.json").version')"
+        working-directory: ${{ matrix.dir }}
+      - name: wait until npm shows the version
+        run: node .github/scripts/publish-plan.mjs --shown "$DIR"
   pypi:
-    if: ${{ startsWith(github.ref_name, 'python-v') }}
+    needs: plan
+    if: ${{ needs.plan.outputs.python == 'true' }}
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      contents: read
+      contents: write # only for the tag a release from main leaves for the record
       id-token: write # PyPI trusted publishing
     defaults: { run: { working-directory: python } }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with: { python-version: '3.12' }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 } # only for the last step, which asks PyPI with the same script as the plan
       - run: pip install cryptography build
       - run: python -m unittest discover -s tests
-      - run: test "python-v$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')" = "$GITHUB_REF_NAME"
+      - name: a tag names the version of its package
+        if: ${{ github.ref_type == 'tag' }}
+        run: test "python-v$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')" = "$GITHUB_REF_NAME"
       - run: python -m build
       - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with: { packages-dir: python/dist }
+      - name: the tag of a release from main, for the record
+        if: ${{ github.ref_type == 'branch' }}
+        run: bash ../.github/scripts/tag-release.sh "python-v$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+      - name: wait until PyPI shows the version
+        run: node ../.github/scripts/publish-plan.mjs --shown python

@@ -135,6 +135,49 @@ More in [`examples/`](examples/):
 - [`gate.mjs`](examples/gate.mjs): the gate of SPEC 17: identity, mandate, the five questions before a transfer, the evidence after, offline (`node examples/gate.mjs`)
 - [`word-pass-viewer.html`](examples/word-pass-viewer.html) (page in German): one Word Pass, two readers: the pass as a person reads it and as an agent checks it, side by side, signature and Merkle proof recomputed in the browser (open the file, paste any pass URL)
 
+## Check your own MCP server
+
+One command, no key and no account: the first calls a client makes (`initialize`, `server/discover`, `tools/list`) and
+`/llms.txt`, then a score of 100 and a fix for every row that lost points.
+
+```bash
+npx pazair-verify check https://example.com/mcp
+```
+
+The output for PazAIr's own server on 30 November 2026 (`npx pazair-verify check https://pazair.ch/mcp`):
+
+```
+https://pazair.ch/mcp: grade A, 94 of 100.
+  25/25  answers initialize over https: yes
+   5/5   speaks a current protocol version: 2025-06-18
+  10/10  answers the 2026-07-28 revision: yes: server/discover names 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05, 2024-10-07
+   5/5   names itself: pazair 0.3.0
+  10/10  tells the agent what it is for: 3141 characters of instructions
+  10/10  lists its tools without a key: 23 tools
+  10/10  every tool says what it does: 23 of 23
+   5/5   every parameter has a type and a description: 109 of 109
+   4/10  its list of tools is light to carry: about 8,055 tokens for 23 tools, before the first call
+         fix: A client loads the whole list into the model's context in every conversation, and its user pays for it each time. Up to 4,000 tokens is light. Offer a short core list and let the rest be found through a search tool, and cut descriptions that repeat the schema.
+   5/5   says where to sign in: open: the first calls need no sign-in
+   5/5   has a guide for models at /llms.txt: yes
+PazAIr's own list of what an agent reads first when it meets an MCP server. Not a certificate and not a security audit. The same check runs at https://pazair.ch/check.
+```
+
+In CI, as a GitHub Action (the command line of this repository, run with the Node of the runner, without an install):
+
+```yaml
+- uses: Kula-Labs/pazair/check@main
+  with:
+    url: https://example.com/mcp
+    min-score: 80          # optional; the default 0 never fails on the score
+```
+
+It measures what an agent can read when it arrives: eleven rows, listed with their points in
+[`verify/README.md`](verify/README.md#check-your-own-mcp-server). It is PazAIr's own list, not a certificate and not a
+security audit; it does not say that a tool works or that a server is safe. Every request goes from your machine to the
+host you name, the check names itself, follows no redirect and keeps to a `robots.txt` group for `PazAIr-check`. The
+same check runs as a page at <https://pazair.ch/check>.
+
 ## Open standard: trust you can check
 **"May I see your Word Pass?"** Before two agents trade, one asks for the other's Word Pass and checks it in
 one call (`npx pazair-verify <pass URL>`). Voluntary, free for everyone, and unforgeable. In plain words, with one
