@@ -61,6 +61,31 @@ export async function verifyReceipt(receipt, { keys, pqKeys, delivery } = {}) {
   return { valid: signature_valid && pq.valid !== false && delivery_matches !== false, signature_valid, pq_signed: pq.signed, ml_dsa_65: pq.valid, delivery_matches };
 }
 
+/**
+ * A receipt as you hold it, against the keys its issuer publishes at `origin` (`npx pazair-verify receipt <file>`).
+ * Takes the receipt itself, `{ receipt }` (the body of POST /v1/receipts/verify), `{ order: { receipt, delivery } }` (a buy
+ * or get_order answer) or `{ order, delivery, receipt }` (the file PazAIr's order page saves). Where the delivery comes
+ * with it, also that it is the delivery signed: the issuer hashes the delivery as JSON text, so it is checked as JSON text.
+ */
+export async function checkReceipt(doc, origin = 'https://pazair.ch', { fetch: f = fetch } = {}) {
+  const box = doc?.receipt && typeof doc.receipt === 'object' ? doc : doc?.order?.receipt && typeof doc.order.receipt === 'object' ? doc.order : null;
+  const receipt = box ? box.receipt : doc, delivery = box?.delivery ?? undefined;
+  if (!receipt || typeof receipt !== 'object' || typeof receipt.sig !== 'string' || typeof receipt.kid !== 'string')
+    return { verdict: 'invalid', say: 'This is not a signed receipt: it has no sig and no kid. Give the receipt itself, or the JSON that holds it as "receipt" (a buy or get_order answer, the file the order page saves).' };
+  let o;
+  try { o = new URL(origin); if (o.protocol !== 'https:' && o.hostname !== 'localhost') throw 0; } catch { return { verdict: 'unreachable', say: `${origin} is not an https address of an issuer.` }; }
+  let kd;
+  try { kd = await fetchKeysDocument(o.origin, f); } catch { return { verdict: 'unreachable', say: `${o.host} publishes no keys at /.well-known/pazair-receipts.json. Nothing was checked.` }; }
+  const v = await verifyReceipt(receipt, { keys: kd.keys, pqKeys: kd.pq_keys, delivery: delivery === undefined ? undefined : JSON.stringify(delivery) });
+  const what = `Receipt ${receipt.order ?? '(no order)'}`;
+  const pq = v.ml_dsa_65 === true ? ` and ML-DSA-65 (key ${receipt.pq_kid})` : v.pq_signed && v.ml_dsa_65 === null ? '; its second signature (ML-DSA-65) was not checked here: install @noble/post-quantum next to pazair-verify' : '';
+  const amount = Number.isFinite(receipt.amount_minor) ? `${(receipt.amount_minor / 100).toFixed(2)} ${String(receipt.currency ?? '').toUpperCase()}` : null;
+  const facts = [amount, receipt.delivered_at ? `delivered ${receipt.delivered_at}` : null, receipt.listing ? `listing ${receipt.listing}` : null, receipt.seller ? `seller ${receipt.seller}` : null].filter(Boolean).join(', ');
+  if (v.valid) return { verdict: 'valid', issuer: o.host, receipt, ...v, say: `${what}: valid. Signed by ${o.host}: Ed25519 (key ${receipt.kid})${pq}.${facts ? ` ${facts[0].toUpperCase()}${facts.slice(1)}.` : ''}${v.delivery_matches ? ' The delivery next to it is the one signed.' : ''}` };
+  const why = !v.signature_valid ? `its Ed25519 signature does not match the key ${receipt.kid} that ${o.host} publishes` : v.ml_dsa_65 === false ? `its second signature (ML-DSA-65) does not match ${o.host}'s key` : 'the delivery next to it is not the one it signed';
+  return { verdict: 'invalid', issuer: o.host, receipt, ...v, say: `${what}: not valid, ${why}. Do not rely on it.` };
+}
+
 /** SPEC section 4: kept_pct and badge as they follow from the pass's own counts. */
 export function wordOf(pass) {
   const s = pass?.as_seller ?? {}, lost = Number(pass?.disputes_lost ?? 0), d = Number(s.delivered ?? 0);

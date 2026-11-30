@@ -9,6 +9,8 @@ export function verifySignature(obj: { sig?: string; kid?: string } & Record<str
 export function fetchKeysDocument(origin?: string, f?: typeof fetch): Promise<{ keys: Jwk[]; pq_keys?: PqKey[]; anchors?: { stellar?: { account: string; network: string } } }>;
 export function verifyHolderProof(proof: unknown, opts: { keys?: Jwk[]; pqKeys?: PqKey[]; agent: string; nonce: string; aud?: string; now?: number }): Promise<{ ok: boolean; reason: string }>;
 export function verifyReceipt(receipt: Record<string, unknown>, opts?: { keys?: Jwk[]; pqKeys?: PqKey[]; delivery?: unknown }): Promise<{ valid: boolean; signature_valid: boolean; pq_signed: boolean; ml_dsa_65: boolean | null; delivery_matches: boolean | null }>;
+/** A receipt as held (the receipt, {receipt}, {order: {receipt, delivery}} or {order, delivery, receipt}) against the keys the issuer publishes at origin (default https://pazair.ch); `npx pazair-verify receipt <file>`. */
+export function checkReceipt(doc: unknown, origin?: string, opts?: { fetch?: typeof fetch }): Promise<{ verdict: 'valid' | 'invalid' | 'unreachable'; say: string; issuer?: string; receipt?: Record<string, unknown>; valid?: boolean; signature_valid?: boolean; pq_signed?: boolean; ml_dsa_65?: boolean | null; delivery_matches?: boolean | null }>;
 export function wordOf(pass: Record<string, unknown>): { kept_pct: number | null; badge: 'word_kept_99' | 'word_kept_95' | null };
 /** SPEC section 4, the buyer's word: from as_buyer (paid orders, chargebacks); pays_99 / pays_95 from 10 paid orders and 5 sellers. */
 export function buyerWordOf(pass: Record<string, unknown>): { kept_pct: number | null; badge: 'pays_99' | 'pays_95' | null };

@@ -66,7 +66,7 @@ Fatihs Vorgabe vom 28. November. Sechs Regeln, jede steht im Code oder in der Re
    |---|---|
    | ein Angebot von Kula Labs auf PazAIr | der ganze Preis, abzüglich der Kartengebühr von Stripe |
    | ein JOBFLOW-Abo | CHF 69 bis 299 im Monat, ganz |
-   | ein gebuchter Werbeplatz | CHF 29 bis 99 für 30 Tage, im Voraus bezahlt |
+   | ein gebuchter Werbeplatz | CHF 9 bis 39 für 30 Tage (seit 30. November 2026), im Voraus bezahlt |
    | das Angebot eines fremden Verkäufers | 8 % des Preises (Bedingungen 6) |
    | ein Verweis auf ein direktes Programm | 15 bis 35 % dessen, was der Kunde zwölf Monate lang zahlt |
    | ein Verweis über einen Lieferanten für Agenten | rund 4 % des Warenkorbs (angenommen 8 % Händlersatz, der Lieferant behält die Hälfte) |

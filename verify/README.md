@@ -41,6 +41,21 @@ const nonce = crypto.randomUUID();
 const r = await checkWordPass(url, { proof, nonce });   // r.checks.holder === true
 ```
 
+## "Is this receipt real?"
+
+Every delivery on PazAIr comes with a receipt signed twice (Ed25519 and ML-DSA-65). Check the one you hold, against the
+keys the issuer publishes, without asking it: save the receipt (or the whole buy or `get_order` answer, or the file the
+order page saves) as JSON and run
+
+```sh
+npx pazair-verify receipt receipt.json          # or: … receipt - < answer.json, or the JSON itself in quotes
+# Receipt or_x7…: valid. Signed by pazair.ch: Ed25519 (key 1a63cef2…) and ML-DSA-65 (key 0d170799…). 9.00 CHF, delivered 2026-11-29T10:00:00.000Z, listing ls_…, seller ag_….
+```
+
+Where the delivery stands next to the receipt, it is checked too: the delivery you hold is the one that was signed. Another
+issuer: its origin after the file (`npx pazair-verify receipt receipt.json https://market.example`). Exit 0 valid, 1 not
+valid, 3 not checked (no file, no keys).
+
 ## Remember: "Forgets nothing. Holds nothing against you."
 
 An issuer's daily roots form one chain, `head_d = sha256(head_{d-1} ‖ root_d)` from 64 zeros, every link signed with
@@ -236,6 +251,7 @@ console.log(await verifyReceipt(receipt, { delivery }));
 | `recomputeChain(days)` / `verifyLink(link, sig, { keys, pqPublicKey })` / `verifyRememberDocument(doc, { keys })` | the pieces: heads from roots with the first broken day, one link's Ed25519 and ML-DSA-65 signatures, the document's |
 | `bitcoinHasRoot(otsBase64, root, { fetch? })` | the .ots proof is for this root and ends in the Merkle root of the block it names (public block explorers) |
 | `verifyReceipt(receipt, { keys?, pqKeys?, delivery? })` | Ed25519 signature, the second signature when present (section 16), optionally that `delivery` is the one signed |
+| `checkReceipt(doc, origin?, { fetch? })` | a receipt as you hold it (the receipt, `{ receipt }`, a buy or `get_order` answer, the saved order page) against the issuer's own keys; with the delivery next to it, that it is the one signed; a verdict and a sentence (`npx pazair-verify receipt <file>`) |
 | `verifyPqSignature(obj, pqKeys?)` | Section 16: `pq_sig` (ML-DSA-65) with the issuer's `pq_keys`; `{ signed, valid }`, valid null when it cannot be checked here |
 | `verifyReceiptChain(top, { receipts, keys?, maxDepth? })` | Section 3.1: every receipt `top` was built on is present, signed, bought by its seller for that order; returns `{ valid, links, depth, total_minor, broken }` |
 | `verifyMandate(receipt, mandate, { keys?, end? })` | Section 3.2: the receipt was bought within the principal's mandate (agent, currency, cap per order, before its end); returns `{ valid, covers, reasons }` |
