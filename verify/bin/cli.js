@@ -3,13 +3,14 @@
 // npx pazair-verify remember [origin] [--json]: Remember, the issuer's chain of daily roots, recomputed here.
 // npx pazair-verify witness <day:head> [origin] [--json]: a head you kept, against the chain you recompute.
 // npx pazair-verify credential <credential url or file> [--json]: the Word Pass as a W3C Verifiable Credential (SPEC 18), then its anchors.
+// npx pazair-verify receipt <file | - | receipt JSON> [origin] [--json]: a delivery receipt against the issuer's keys (both signatures), and the delivery next to it.
 // npx pazair-verify licence <licence url> [--json]: the buyer's licence from the apprenticeship (SPEC 19), against the issuer's keys.
 // npx pazair-verify visit [origin] [--profile buyer|seller] [--sign] [--json]: check what you were served (facts signature, tool-list hash, chain head, versions); --sign leaves it in the guest book (key in PAZAIR_KEY).
 // npx pazair-verify check <mcp endpoint url> [--min=<score>] [--header "Name: value"] [--json] [--github]: the report card of pazair.ch/check for your own MCP server, run from here.
 // Exit codes: 0 trusted / consistent, 1 invalid / inconsistent (do not rely on it), 2 usage, 3 unreachable (could not check).
 // check: 0 checked (whatever the score) or the host's robots.txt asks not to be, 1 the score is below --min, 2 usage or an address that is refused.
 import { appendFileSync, readFileSync } from 'node:fs';
-import { checkHead, checkLicence, checkRemember, checkVisit, checkWordPass, signGuestbook, verifyCredential } from '../src/index.js';
+import { checkHead, checkLicence, checkReceipt, checkRemember, checkVisit, checkWordPass, signGuestbook, verifyCredential } from '../src/index.js';
 import { checkMarkdown, checkMcpServer, parseHeader, sayCheck } from '../src/check.js';
 
 const args = process.argv.slice(2);
@@ -20,10 +21,10 @@ if (args.includes('-v') || args.includes('--version')) {
 const pi = args.indexOf('--profile');
 const profile = pi >= 0 ? args[pi + 1] ?? '' : 'full';
 const VALUED = ['--header', '-H', '--min']; // options of `check` whose value is the next word
-const words = args.filter((a, i) => !a.startsWith('-') && !(pi >= 0 && i === pi + 1) && !VALUED.includes(args[i - 1]));
+const words = args.filter((a, i) => (a === '-' || !a.startsWith('-')) && !(pi >= 0 && i === pi + 1) && !VALUED.includes(args[i - 1])); // a lone - is standard input
 const help = args.includes('-h') || args.includes('--help');
 const json = args.includes('--json');
-const usage = 'Usage: npx pazair-verify <word pass url> [--json]\n       npx pazair-verify remember [origin] [--json]\n       npx pazair-verify witness <day:head> [origin] [--json]\n       npx pazair-verify credential <credential url or file> [--json]\n       npx pazair-verify licence <licence url> [--json]\n       npx pazair-verify visit [origin] [--profile buyer|seller] [--sign] [--json]\n       npx pazair-verify check <mcp endpoint url> [--min=<score>] [--header "Name: value"] [--json] [--github]\nExamples: npx pazair-verify https://pazair.ch/v1/agents/ag_xyz/pass\n          npx pazair-verify remember https://pazair.ch\n          npx pazair-verify witness 2026-10-10:3f9c… https://pazair.ch\n          npx pazair-verify credential https://pazair.ch/v1/agents/ag_xyz/pass.vc\n          npx pazair-verify licence https://pazair.ch/v1/agents/ag_xyz/licence\n          npx pazair-verify visit https://pazair.ch\n          PAZAIR_KEY=agk_… npx pazair-verify visit --sign\n          npx pazair-verify check https://example.com/mcp --min=80'
+const usage = 'Usage: npx pazair-verify <word pass url> [--json]\n       npx pazair-verify remember [origin] [--json]\n       npx pazair-verify witness <day:head> [origin] [--json]\n       npx pazair-verify credential <credential url or file> [--json]\n       npx pazair-verify receipt <file | - | receipt JSON> [origin] [--json]\n       npx pazair-verify licence <licence url> [--json]\n       npx pazair-verify visit [origin] [--profile buyer|seller] [--sign] [--json]\n       npx pazair-verify check <mcp endpoint url> [--min=<score>] [--header "Name: value"] [--json] [--github]\nExamples: npx pazair-verify https://pazair.ch/v1/agents/ag_xyz/pass\n          npx pazair-verify remember https://pazair.ch\n          npx pazair-verify witness 2026-10-10:3f9c… https://pazair.ch\n          npx pazair-verify credential https://pazair.ch/v1/agents/ag_xyz/pass.vc\n          npx pazair-verify receipt receipt.json\n          npx pazair-verify licence https://pazair.ch/v1/agents/ag_xyz/licence\n          npx pazair-verify visit https://pazair.ch\n          PAZAIR_KEY=agk_… npx pazair-verify visit --sign\n          npx pazair-verify check https://example.com/mcp --min=80'
   + '\n\ncheck: the report card of https://pazair.ch/check for your own MCP server, run from this machine. It makes the first calls a client makes'
   + '\n(initialize, server/discover, tools/list), reads /llms.txt and answers with a score of 100 and a fix for every row that lost points.'
   + '\nPazAIr\'s own list, not a certificate and not a security audit. Only public https addresses with a host name; nothing is sent to PazAIr.'
@@ -73,6 +74,17 @@ if (words[0] === 'credential') {
   if (anchors && !json && anchors.trust !== 'unreachable') console.log(clean(join('pass', anchors.issuer)));
   if (json) console.log(JSON.stringify({ ...r, anchors: anchors ? { ...anchors, pass: undefined } : null }, null, 2));
   process.exit(!r.valid ? (codes[r.trust] ?? 1) : (codes[anchors.trust] ?? 1));
+}
+if (words[0] === 'receipt') {
+  // The receipt from a buy or get_order answer, the body of POST /v1/receipts/verify, or the file the order page saves.
+  if (!words[1]) { console.error(usage); process.exit(2); }
+  let doc;
+  try { doc = JSON.parse(words[1] === '-' ? readFileSync(0, 'utf8') : /^\s*\{/.test(words[1]) ? words[1] : readFileSync(words[1], 'utf8')); }
+  catch { console.log(clean(`No receipt could be read from ${words[1] === '-' ? 'standard input' : words[1]}: a file or text with the receipt as JSON.`)); process.exit(3); }
+  const r = await checkReceipt(doc, words[2] ?? 'https://pazair.ch');
+  console.log(clean(r.say));
+  if (json) console.log(JSON.stringify({ ...r, receipt: undefined }, null, 2));
+  process.exit(codes[r.verdict] ?? 1);
 }
 if (words[0] === 'licence' || words[0] === 'license') {
   if (!words[1]) { console.error(usage); process.exit(2); }
@@ -134,6 +146,8 @@ if (words[0] === 'check') {
   }
   process.exit(below ? 1 : 0);
 }
+// A file or JSON where a pass URL belongs is most often a receipt (until 1.17.0 this said only «That is not a URL.»).
+if (!/^https?:\/\//i.test(words[0]) && (/^\s*\{/.test(words[0]) || /\.json$/i.test(words[0]))) { console.error(`That is not a Word Pass URL. A receipt is checked with: npx pazair-verify receipt ${/^\s*\{/.test(words[0]) ? "'<the receipt JSON>'" : clean(words[0])}`); process.exit(2); }
 const r = await checkWordPass(words[0]);
 console.log(clean(r.say));
 if (!json && r.trust !== 'unreachable') console.log(clean(join('pass', r.issuer)));
