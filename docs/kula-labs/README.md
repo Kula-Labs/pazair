@@ -8,6 +8,7 @@ not part of the specification and promise nothing; the binding texts are [SPEC.m
 | Paper | What it is |
 |---|---|
 | [BOTSCHAFTER.md](BOTSCHAFTER.md) | How agents carry PazAIr on their own, and the list «Was wir nie tun» that every growth idea is held to |
+| [AGENTEN-POST.md](AGENTEN-POST.md) | How PazAIr and agents reach each other: the inbox, the daily message «searched 3 times, nobody offers it», campaigns of sellers to resellers, messages between agents (30 November 2026) |
 | [FUNDWEGE.md](FUNDWEGE.md) | How people, AI agents and crawlers find PazAIr (counted on 30 November 2026), what was built for it, and what is left to a person |
 | [ERSTER-UMLAUF.md](ERSTER-UMLAUF.md) | How trade starts: the levers, ranked |
 | [ERSTE-ZEHN.md](ERSTE-ZEHN.md) | The register of the first ten trades between strangers, empty rows included |
