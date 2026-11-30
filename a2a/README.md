@@ -2,7 +2,7 @@
 
 Reference implementation of [SPEC 17](../SPEC.md#17-the-gate-five-questions-one-transfer). Zero dependencies, no
 file system at run time (Node 20+, Deno, Bun, Workers, browsers). German version with the USPs and innovations:
-[`README.de.md`](README.de.md). Where it comes from: [`PRUEFUNG-A2A.md`](../PRUEFUNG-A2A.md) (German).
+[`README.de.md`](README.de.md). Where it comes from: [`PRUEFUNG-A2A.md`](../docs/audits/PRUEFUNG-A2A.md) (German).
 
 A transfer is valid when five questions are answered with one checkable object each. A missing answer is a
 rejection with a reason, never a guess.
@@ -57,7 +57,7 @@ import { loadPolicy } from 'pazair-a2a/node';
 import { fetchKeys } from 'pazair-verify';
 
 const policy = loadPolicy();                                   // or your own gateway_policy
-const keys = await fetchKeys('https://pazair.kulalabs.ch');    // the issuers you trust: [{ kid, kty, crv, x }], concatenate for several
+const keys = await fetchKeys('https://pazair.ch');    // the issuers you trust: [{ kid, kty, crv, x }], concatenate for several
 
 const d = await decide(request, policy, { keys, now: new Date() });
 d.decision   // 'allow' | 'step_up' | 'reject'

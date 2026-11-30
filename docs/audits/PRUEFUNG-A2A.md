@@ -107,7 +107,7 @@ simulierte Prüfung durch fünf Gruppen von Senior Developers mit 60 Befunden un
 
 **Was es für Kula Flow heisst.** Kula Flow handelt nur mit Mandat (Positionierung, Innovation 10). Das Gate ist
 die Stelle, an der das geprüft wird, bevor Kula Flow Geld bewegt; das Evidence-Objekt ist, was sein Learning
-Quantum Loop danach liest. Siehe [`a2a/README.md`](a2a/README.md#wie-es-kula-flow-speist).
+Quantum Loop danach liest. Siehe [`a2a/README.md`](../../a2a/README.md#wie-es-kula-flow-speist).
 
 **Nachprüfung des eigenen Codes.** Eine zweite, kritische Durchsicht fand sechs Lücken im Gate, alle behoben
 und mit Tests belegt: `verifyEvidence` verglich den Preis nicht mit dem Deal; die Identität der Gegenpartei wurde
@@ -133,7 +133,7 @@ zusammensuchen: Identität hier, Mandat dort, Deal als Freitext, Settlement ohne
 Transfer mit allen fünf Antworten als signierte Objekte, und das Gate des kaufenden Agenten sagt ohne eine einzige
 Rückfrage `allow`. **Fünf Antworten, null Fragen.** Ein intelligenter Agent wählt den Weg mit null offenen Fragen,
 nicht weil er muss, sondern weil jede offene Frage ihn Zeit, Geld oder Haftung kostet. Was das im Einzelnen heisst,
-mit zehn USPs und zehn Innovationen: [`a2a/README.md`](a2a/README.md).
+mit zehn USPs und zehn Innovationen: [`a2a/README.md`](../../a2a/README.md).
 
 ## Nachtrag: die Tür
 
@@ -141,6 +141,6 @@ Eine Rückmeldung von aussen, am selben Tag, sagt, was diese Prüfung nicht miss
 sondern zehn kleine, echte, bezahlte Lieferungen, die jemand ausser uns gesehen hat. Die Reihenfolge stimmt
 (Vertrauen zuerst, dann Markt), und sie darf nicht verwässert werden, weil jemand schnelleres Volumen will. Das
 Gate von SPEC 17 ändert daran nichts, es hält nur die Schicht dicht, während die Tür aufgeht. Das Register dafür,
-mit den drei Kriterien pro Trade: [`ERSTE-ZEHN.md`](ERSTE-ZEHN.md). Erster Trade: langweilig. QR-Rechnung,
+mit den drei Kriterien pro Trade: [`ERSTE-ZEHN.md`](../kula-labs/ERSTE-ZEHN.md). Erster Trade: langweilig. QR-Rechnung,
 Übersetzung, Zeitstempel, Extraktion.
 

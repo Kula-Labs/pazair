@@ -31,7 +31,7 @@ export const versionOf = (page) => /Version (\d{4}-\d{2}-\d{2}[a-z])/.exec(Strin
  *   partial     nothing failed, but not enough could be checked (for example no pazair-head yet)
  * `entry` is the body for POST /v1/guestbook (null when there is no head to name); it carries only what was checked.
  */
-export async function checkVisit(origin = 'https://pazair.kulalabs.ch', { fetch: f = fetch, profile = 'full' } = {}) {
+export async function checkVisit(origin = 'https://pazair.ch', { fetch: f = fetch, profile = 'full' } = {}) {
   const o = origin.replace(/\/+$/, '');
   const base = { origin: o, profile, checks: {}, saw: null, entry: null };
   if (!PROFILES.includes(profile)) return { ...base, verdict: 'unreachable', say: `profile: ${PROFILES.join(', ')}.` };
@@ -40,7 +40,10 @@ export async function checkVisit(origin = 'https://pazair.kulalabs.ch', { fetch:
     [keys, facts, tools, listed, terms, privacy] = await Promise.all([
       fetchKeys(o, f),
       get(f, `${o}/.well-known/pazair-facts.json`).then((r) => r.json()),
-      get(f, `${o}/mcp${profile === 'full' ? '' : `?profile=${profile}`}`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }).then(async (r) => rpc(await r.text())),
+      // «full» is asked for by name: an issuer may serve a short core list at the plain address (PazAIr does since
+      // 15 November 2026), and the hash of that list is not the one the facts state for the full interface. An issuer
+      // that knows no profiles ignores the parameter and serves its only list.
+      get(f, `${o}/mcp?profile=${profile === 'full' ? 'all' : profile}`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }).then(async (r) => rpc(await r.text())),
       get(f, `${o}/v1/listings?limit=1`, { headers: { accept: 'application/json' } }),
       get(f, `${o}/terms`).then((r) => r.text()),
       get(f, `${o}/privacy`).then((r) => r.text()),

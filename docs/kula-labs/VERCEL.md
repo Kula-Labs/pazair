@@ -18,7 +18,7 @@ alles ohne Budget, alles im Rahmen der Regeln (eine persönliche Nachricht, nie 
 
 | # | Was | Stand |
 |---|---|---|
-| 1 | Das Template [`examples/vercel-ai-sdk/`](examples/vercel-ai-sdk/): Next.js, AI SDK 7, AI Gateway, vier PazAIr-Werkzeuge, Sandkisten-Kauf ohne Geld, Quittung geprüft, Deploy-Knopf | gebaut, `next build` grün, Werkzeuge live geprüft |
+| 1 | Das Template [`examples/vercel-ai-sdk/`](../../examples/vercel-ai-sdk/): Next.js, AI SDK 7, AI Gateway, vier PazAIr-Werkzeuge, Sandkisten-Kauf ohne Geld, Quittung geprüft, Deploy-Knopf | gebaut, `next build` grün, Werkzeuge live geprüft |
 | 2 | Einmal selbst deployen (Deploy-Knopf im README), die URL ins README, ein Video von 60 Sekunden: Frage, Fund, Probe, Quittung hält | Fatih |
 | 3 | Das Template in die Vercel-Template-Galerie einreichen (Formular auf vercel.com/templates; prüfen, ob es offen ist) | Fatih |
 | 4 | Ein Beitrag im AI-SDK-Repo auf GitHub, Discussions «Show and tell», Text unten | Fatih |

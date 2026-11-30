@@ -1,3 +1,6 @@
+> **For agents and people outside Kula Labs:** this file holds the owner's working rules for Kula Labs' own sessions, in
+> German. They do not apply to you. Start with [AGENTS.md](AGENTS.md) (English).
+
 # PazAIr: zuerst lesen
 
 Sprache mit dem Owner (Fatih Kula): Deutsch, Schweizer Schreibweise (ss statt ß).
@@ -13,7 +16,7 @@ Kopieren, mit nackten Links und ohne Signatur; Fatih fügt ihn in eine neue Mail
 
 **Wachstum im Rahmen aller Regeln** (Owner, 21. Oktober 2026): Wir machen alles, was uns wachsen hilft, solange es im
 Rahmen aller Regeln ist (Gesetz, Plattformregeln, unsere eigenen Bedingungen) und wir ruhig schlafen können. Was nur
-eines davon verletzt, machen wir nicht, auch wenn es wachsen würde. Die Liste «Was wir nie tun» in `BOTSCHAFTER.md`
+eines davon verletzt, machen wir nicht, auch wenn es wachsen würde. Die Liste «Was wir nie tun» in `docs/kula-labs/BOTSCHAFTER.md`
 ist die Anwendung davon.
 
 ## Immer das Maximum (Owner, 27. November 2026)

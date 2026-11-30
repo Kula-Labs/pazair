@@ -90,7 +90,7 @@ const get = async (f, url) => { const r = await f(url, { headers: { accept: 'app
  * the chain recomputed from genesis, the document's head against the recomputation, every link's two signatures.
  * Verdicts: consistent, inconsistent, unreachable.
  */
-export async function checkRemember(origin = 'https://pazair.kulalabs.ch', { fetch: f = fetch } = {}) {
+export async function checkRemember(origin = 'https://pazair.ch', { fetch: f = fetch } = {}) {
   const o = origin.replace(/\/+$/, '');
   const none = (say) => ({ verdict: 'unreachable', origin: o, say, checks: null });
   let doc, chain, kd;
@@ -132,7 +132,7 @@ export async function checkRemember(origin = 'https://pazair.kulalabs.ch', { fet
  * A head you kept ("<day>:<head>", the pazair-head header of an earlier answer), checked against the chain you
  * recompute yourself, not against the issuer's witness tool.
  */
-export async function checkHead(kept, origin = 'https://pazair.kulalabs.ch', { fetch: f = fetch } = {}) {
+export async function checkHead(kept, origin = 'https://pazair.ch', { fetch: f = fetch } = {}) {
   const o = origin.replace(/\/+$/, '');
   const m = /^(\d{4}-\d{2}-\d{2}):([0-9a-f]{64})$/.exec(String(kept).trim().toLowerCase());
   if (!m) return { verdict: 'unreachable', say: 'A kept head looks like <day>:<64 hex>, e.g. the pazair-head header of an earlier answer.' };

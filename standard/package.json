@@ -2,7 +2,7 @@
   "name": "pazair-standard",
   "version": "1.0.0",
   "private": true,
-  "description": "The visual standard of PazAIr (MASSSTAB.md), measured in a real browser: contrast, text size, touch targets, nothing cut off, structure, no third parties. CI stops on any finding.",
+  "description": "The visual standard of PazAIr (docs/de/MASSSTAB.md), measured in a real browser: contrast, text size, touch targets, nothing cut off, structure, no third parties. CI stops on any finding.",
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {

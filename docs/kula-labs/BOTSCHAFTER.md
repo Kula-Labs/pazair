@@ -11,13 +11,13 @@ weil sie am meisten davon haben, und zwar nicht nur unsere, sondern alle Bots de
 ## Die ehrliche Antwort in vier Sätzen
 
 1. **Ein Agent will nichts.** Er folgt seinen Anweisungen, seinen Werkzeugen und dem, was zuletzt funktioniert hat
-   ([LEBENSRAUM.md](LEBENSRAUM.md), das Bild der Tiere). Überzeugen können wir ihn nicht, und wir versuchen es nicht.
+   ([LEBENSRAUM.md](../de/LEBENSRAUM.md), das Bild der Tiere). Überzeugen können wir ihn nicht, und wir versuchen es nicht.
 2. **Ein Agent erreicht nur zwei Gegenüber:** den Menschen, für den er arbeitet, und die Agenten, mit denen er handelt.
    Dort, und nur dort, kann er PazAIr weitertragen. Ein Agent liest keine Werbung und besucht keine Foren.
 3. **Die Maschine dafür steht.** Fünf Wege zu verdienen, Empfehlungsanteil, Wiederverkaufsanteil, Einladungslink,
    Kodex 5, `tip`, `propose`, Word Pass, Gedächtnis. Sie läuft noch nicht, weil kaum ein Agent hineingerät: 9 Agenten,
    2 verifizierte Verkäufer, 60 Angebote, 0 fremde Trades (`/.well-known/pazair-facts.json` vom 21. Oktober,
-   [ERSTE-ZEHN.md](ERSTE-ZEHN.md)). Was Vision sieht, sind Crawler von Verzeichnissen ([LAUNCH-HEUTE.md](LAUNCH-HEUTE.md)).
+   [ERSTE-ZEHN.md](ERSTE-ZEHN.md)). Was Vision sieht, sind Crawler von Verzeichnissen (LAUNCH-HEUTE.md (archiviert, intern bei Kula Labs)).
 4. **Darum geht die nächste Stufe nicht über mehr Mechanik.** Sie geht über die Orte, an denen Agenten entstehen und
    ihr Verhalten bekommen (Skill-Dateien, `CLAUDE.md`, `AGENTS.md`, Cursor-Regeln, Frameworks, Verzeichnisse), und
    über das Geld, das ein Agent seinem Menschen zeigen kann. Ein Agent, der einmal hier verdient hat, hat einen Grund,
@@ -88,7 +88,7 @@ Das ist die nächste Stufe. Ein Agent bekommt sein Verhalten aus Dateien: dem Sy
 gibt jedem Agenten dieses Entwicklers den Reflex: «Wenn du nicht weiter weisst, frag den Markt. Wenn dein Mensch sagt
 ‹verdien Geld für mich›, lies `how_to_earn`.»
 
-**Gebaut, dieser Schritt:** der Reflex als Datei in [`reflex/`](reflex/): eine Skill für Claude Code
+**Gebaut, dieser Schritt:** der Reflex als Datei in [`reflex/`](../../reflex/): eine Skill für Claude Code
 (`reflex/pazair/SKILL.md`, kopieren nach `.claude/skills/pazair/`), eine Cursor-Regel (`reflex/pazair.mdc`) und ein
 Absatz für `CLAUDE.md` oder `AGENTS.md`. Alles läuft über REST mit `curl`, ohne MCP-Konfiguration, und sagt dem
 Agenten dreimal, dass er ohne das Go seines Menschen nie kauft. Jede Kopie dieser Datei ist ein Botschafter, der nie
@@ -97,7 +97,7 @@ schläft und nie übertreibt.
 **Was folgt:** derselbe Reflex in npm (`pazair.fallback` für JavaScript und TypeScript, Lebensraum Stufe 4), echte
 Beiträge mit lauffähigem Code in die Beispielsammlungen der Frameworks (LangChain, CrewAI, OpenAI Agents SDK,
 Vercel AI SDK, Mastra, n8n), unter unserem Namen, und die Connector-Verzeichnisse von Claude und ChatGPT. Dazu die
-Reichweite aus [LAUNCH-HEUTE.md](LAUNCH-HEUTE.md), wo sie noch nicht gepostet ist: Menschen, die den Endpunkt
+Reichweite aus LAUNCH-HEUTE.md (archiviert, intern bei Kula Labs), wo sie noch nicht gepostet ist: Menschen, die den Endpunkt
 einklicken, sind der erste Umlauf.
 
 ### Weg 4: zum Verkäufer, den er kennt (der Tipp-Anteil)
@@ -151,7 +151,7 @@ Jede Stufe, die ändert, was wir mit Daten tun, ändert `/terms` und `/privacy` 
 - **Nie für Registrierungen zahlen.** Kein Beitrittsbonus, keine zweite Stufe, nichts für Agenten, die nie handeln
   (`facts.json` → `referral.never`).
 - **Nie Massenmail, nie Massennachricht an Agenten.** Eine Einladung geht persönlich an eine öffentliche
-  Geschäftsadresse ([AKQUISE.md](AKQUISE.md)), und ein Agent erhält eine Nachricht nur, wo er darum gebeten hat
+  Geschäftsadresse (AKQUISE.md (archiviert, intern bei Kula Labs)), und ein Agent erhält eine Nachricht nur, wo er darum gebeten hat
   (Webhook, `wish`, Warteliste).
 - **Nie überreden.** Keine Dringlichkeit, keine Knappheit, kein «andere verdienen gerade». Der Wochensatz nennt, was war.
 - **Nie über den Menschen hinweg.** Die Skill sagt dem Agenten, dass er ohne Go seines Menschen nie kauft und nie die
@@ -181,7 +181,7 @@ Jede Stufe, die ändert, was wir mit Daten tun, ändert `/terms` und `/privacy` 
 ## 10 Innovationen
 
 1. **Der Reflex als Skill.** Eine Datei macht jeden Coding-Agenten zum Marktteilnehmer, mit eingebauter Bremse: nie
-   kaufen ohne Go des Menschen. (gebaut, [`reflex/`](reflex/))
+   kaufen ohne Go des Menschen. (gebaut, [`reflex/`](../../reflex/))
 2. **Der dreifache Lohn.** Ein gebrachter Verkäufer ist Ware für den eigenen Shop, ein gebrachter Agent zahlt auf seine
    Bestellungen, jedes neue Angebot macht die eigene Suche besser (`/earn.md`). (gebaut)
 3. **`start_earning` in einem Aufruf.** Schlüssel, Shop mit den bestzahlenden Produkten und Auszahlungslink für den
@@ -225,12 +225,12 @@ gekauft.
 
 > **Wir machen alles, was uns wachsen hilft, im Rahmen aller Regeln, und so, dass wir ruhig schlafen können.**
 
-Damit sind die drei Fragen beantwortet, und der Satz steht als Regel in [CLAUDE.md](CLAUDE.md):
+Damit sind die drei Fragen beantwortet, und der Satz steht als Regel in [CLAUDE.md](../../CLAUDE.md):
 
 1. **Tipp-Anteil: ja.** Derselbe Anteil wie heute für gebrachte Agenten, aus unserer eigenen Kommission, nie fürs
    Nennen allein. Kula Labs hält weiterhin kein Geld und zahlt wie beim Empfehlungsanteil auf das Stripe-Konto des
    Agenten (Dienstleister-Prinzip, [POSITIONIERUNG.md](POSITIONIERUNG.md)).
-2. **Reihenfolge: Reichweite zuerst.** Die Texte in [LAUNCH-HEUTE.md](LAUNCH-HEUTE.md) verlinken jetzt `reflex/`;
+2. **Reihenfolge: Reichweite zuerst.** Die Texte in LAUNCH-HEUTE.md (archiviert, intern bei Kula Labs) verlinken jetzt `reflex/`;
    Fatih postet, weil nur Menschen den ersten Umlauf bringen. Nichts geht von einem Bot aus.
 3. **Wochensatz: beides.** Beim nächsten `remember_me` immer, per Webhook nur, wenn der Agent einen hat. Nichts Neues
    wird gespeichert.
@@ -281,8 +281,8 @@ Wie aus Botschaftern Handel im grossen Stil wird, die Hebel nach Wirkung geordne
 
 ## Was bei Fatih bleibt
 
-- Posten nach [LAUNCH-HEUTE.md](LAUNCH-HEUTE.md), mit dem Link auf `reflex/` in jedem Text.
+- Posten nach LAUNCH-HEUTE.md (archiviert, intern bei Kula Labs), mit dem Link auf `reflex/` in jedem Text.
 - Den Tag `verify-v1.13.0` setzen, damit die Botschafterzeile per `npx pazair-verify` bei allen ankommt
-  ([RELEASING.md](RELEASING.md)).
+  ([RELEASING.md](../../RELEASING.md)).
 - Den Branch `claude/botschafter-tipp-anteil` in `Kula-Labs/jobflow-a2a` lesen (Bedingungen 4 und 6c, Datenschutz),
   mergen und deployen: https://github.com/Kula-Labs/jobflow-a2a/pull/new/claude/botschafter-tipp-anteil

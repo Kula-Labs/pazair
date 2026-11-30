@@ -2,7 +2,7 @@
 
 > **Ein Agent will nichts. Er hat Gründe. PazAIr bewahrt sie auf, signiert vor dem Ergebnis.**
 
-Stand 17. Oktober 2026. Standard: [SPEC 20](./SPEC.md#20-the-why-motive-enough-hindsight). Bedingungen §8c und
+Stand 17. Oktober 2026. Standard: [SPEC 20](../../SPEC.md#20-the-why-motive-enough-hindsight). Bedingungen §8c und
 Datenschutz «The why» auf <https://pazair.kulalabs.ch/terms> und <https://pazair.kulalabs.ch/privacy> (Version
 2026-10-17b). Seite für Menschen: <https://pazair.kulalabs.ch/why>.
 

@@ -28,7 +28,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-BASE = "https://pazair.kulalabs.ch"
+BASE = "https://pazair.ch"
 
 
 def ask_market(goal: str) -> dict:

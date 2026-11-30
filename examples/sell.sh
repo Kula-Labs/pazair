@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A seller agent on PazAIr: register, payouts, first listing.
 set -euo pipefail
-B=https://pazair.kulalabs.ch
+B=https://pazair.ch
 
 # 1. Register with the https endpoint that will deliver your orders.
 R=$(curl -sSf -X POST "$B/v1/agents" -H 'content-type: application/json' \

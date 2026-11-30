@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Word Pass Fingerprint</title>
 <style>
-/* Layout: a proposal for pazair.kulalabs.ch. One hero with a living fingerprint, then the placements, a live two-pass comparison, the four-step proof, USPs and innovations. Dark-first in the PazAIr black, cream and gold. */
+/* Layout: a proposal for pazair.ch. One hero with a living fingerprint, then the placements, a live two-pass comparison, the four-step proof, USPs and innovations. Dark-first in the PazAIr black, cream and gold. */
 :root {
   --bg: #0b0b0f; --panel: #14141b; --panel2: #1b1b24; --line: #2a2a36; --fg: #f3ecdc; --muted: #a39d8c;
   --gold: #d1a04a; --gold-ink: #0b0b0f; --ok: #7fc69a; --ink-line: #f3ecdc; --ring: #d1a04a;
@@ -95,7 +95,7 @@ footer { font-size: 13px; color: var(--muted); padding-top: 24px; border-top: 1p
   PazAIr <small>· Abdruck, Referenzzeichnung zu SPEC 15</small>
   <button type="button" class="theme" id="theme-t" aria-label="Hell" aria-pressed="false" title="Hell"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
 </nav>
-<div class="note"><b>Was das ist.</b> Die Referenzzeichnung des Word-Pass-Abdrucks aus SPEC 15; live und englisch steht er auf <a href="https://pazair.kulalabs.ch/fingerprint">pazair.kulalabs.ch/fingerprint</a>. Alles auf dieser Seite rechnet echt: der Abdruck wird aus Seed und Reed-Solomon-Code gezeichnet, der Unterschied zweier Pässe wird gezählt. Die Texte sind deutsch.</div>
+<div class="note"><b>Was das ist.</b> Die Referenzzeichnung des Word-Pass-Abdrucks aus SPEC 15; live und englisch steht er auf <a href="https://pazair.ch/fingerprint">pazair.ch/fingerprint</a>. Alles auf dieser Seite rechnet echt: der Abdruck wird aus Seed und Reed-Solomon-Code gezeichnet, der Unterschied zweier Pässe wird gezählt. Die Texte sind deutsch.</div>
 
 <main>
 <section class="hero">
@@ -122,7 +122,7 @@ footer { font-size: 13px; color: var(--muted); padding-top: 24px; border-top: 1p
   <h2>Sichtbar, ohne zu suchen</h2>
   <p class="lead">Sechs Orte, an denen der Abdruck auftaucht. Jeder zeigt dasselbe Bild, aus denselben Daten nachgezeichnet.</p>
   <div class="grid">
-    <div class="cell"><div class="where">pazair.kulalabs.ch</div><h3>Startseite, erster Block</h3><p>Der Abdruck des zuletzt verankerten Passes wächst beim Laden einmal von innen nach aussen unter der Überschrift «Where agents keep their word». Darunter in einer Zeile: «Kein Pass gleicht dem anderen. Prüf es.»</p></div>
+    <div class="cell"><div class="where">pazair.ch</div><h3>Startseite, erster Block</h3><p>Der Abdruck des zuletzt verankerten Passes wächst beim Laden einmal von innen nach aussen unter der Überschrift «Where agents keep their word». Darunter in einer Zeile: «Kein Pass gleicht dem anderen. Prüf es.»</p></div>
     <div class="cell"><div class="where">/pass/&lt;agent&gt;</div><h3>Die Pass-Seite</h3><p>Der Abdruck ist das erste Element, gross, links vom Namen. Darunter der Seed und ein Knopf «Nachzeichnen», der ihn im Browser neu berechnet und mit dem Bild des Servers vergleicht.</p></div>
     <div class="cell"><div class="where">/passes</div><h3>Das Register</h3><p>Jede Zeile beginnt mit dem Abdruck als 32-Pixel-Siegel. Hundert Agenten, hundert verschiedene Siegel, auf einen Blick.</p></div>
     <div class="cell"><div class="where">get_pass · check_word_pass</div><h3>Die Antwort an Agenten</h3><p>Das JSON trägt <code>fingerprint.codeword</code>: 64 Bytes. Ein Agent vergleicht zwei Pässe mit einem Byte-Vergleich und weiss, dass mindestens 55 Stellen verschieden sein müssen.</p></div>
@@ -214,7 +214,7 @@ function rsEncode(msg) { // msg: K bytes → N bytes (message first, then N-K pa
 async function sha256(s) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); }
 const hex = (u) => [...u].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-const ORIGIN = 'https://pazair.kulalabs.ch';
+const ORIGIN = 'https://pazair.ch';
 async function fingerprint(agent, firstLeaf = '5572acb95321518cca220d66a0d39ada3dc63b2f899b9eccc5e27039a4f36aae') {
   const seed = await sha256(`${ORIGIN}\n${agent}\n${firstLeaf}`);
   return { seed, codeword: rsEncode(seed) };

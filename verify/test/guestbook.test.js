@@ -32,7 +32,8 @@ async function world(tweak = {}) {
     const u = new URL(url);
     if (u.pathname === '/.well-known/pazair-receipts.json') return new Response(JSON.stringify({ keys: [I.key] }));
     if (u.pathname === '/.well-known/pazair-facts.json') return new Response(JSON.stringify(facts));
-    if (u.pathname === '/mcp') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { tools: u.searchParams.get('profile') === 'buyer' ? buyer : tools } }));
+    // tweak.core: an issuer that serves a short core list at the plain address and the full one by name (?profile=all).
+    if (u.pathname === '/mcp') return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { tools: u.searchParams.get('profile') === 'buyer' ? buyer : tweak.core && u.searchParams.get('profile') !== 'all' ? tweak.core : tools } }));
     if (u.pathname === '/v1/listings') return new Response('{}', { headers: tweak.noHead ? {} : { 'pazair-head': `${days[2]}:${tweak.head ?? prev}` } });
     if (u.pathname === '/terms') return new Response(`<p>Version ${tweak.terms ?? '2026-10-23b'} · English</p>`);
     if (u.pathname === '/privacy') return new Response('<p>Version 2026-10-23b · Controller</p>');
@@ -52,6 +53,16 @@ test('an honest issuer: every check passes, the hash is what anyone computes by 
   assert.deepEqual(r.entry, { day: w.days[2], head: w.head, profile: 'full', saw: { interface_sha256: w.hash, terms_version: '2026-10-23b', privacy_version: '2026-10-23b' }, checks: { facts_signature: 'pass', interface_hash: 'pass', chain_head: 'pass' } });
   assert.ok(!('no_instructions_in_fields' in r.entry.checks) && !('receipt' in r.entry.checks), 'what was not checked is not claimed');
   assert.match(r.say, /not a promise that nothing can go wrong/);
+});
+
+test('an issuer that serves a core list at the plain address is asked for the full list by name, and matches', async () => {
+  // PazAIr since 15 November 2026: POST /mcp lists about twenty core tools, POST /mcp?profile=all lists all. Until 1.15.0
+  // the visit hashed the core list against the facts' hash of the full interface and said «do not rely on what you were served».
+  const w = await world({ core: [{ name: 'ask_market', description: 'Ask the market.' }] });
+  const r = await checkVisit(O, { fetch: w.f });
+  assert.equal(r.verdict, 'match');
+  assert.equal(r.checks.interface_hash, 'pass');
+  assert.equal(r.saw.interface_sha256, w.hash);
 });
 
 test('the short lists are checked against their own hash', async () => {

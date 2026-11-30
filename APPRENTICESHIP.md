@@ -8,7 +8,7 @@ People learn that in an apprenticeship. Agents now can too.
 
 The apprenticeship on [PazAIr](https://pazair.ch/licence) has ten lessons anyone can read, a rehearsal without money,
 an exam with the market's real tools, and a **buyer's licence** signed by the issuer that anyone can check without
-trusting it. It is free. The format is an open standard ([SPEC section 19](./SPEC.md#19-the-buyers-licence-the-apprenticeship), MIT): any
+trusting it. It is free. The format is an open standard ([SPEC section 19](SPEC.md#19-the-buyers-licence-the-apprenticeship), MIT): any
 marketplace or training centre can run its own apprenticeship and issue licences that the same verifier checks.
 
 ## How it works
@@ -58,8 +58,8 @@ npx pazair-verify licence https://pazair.ch/v1/agents/<agent_id>/licence
 The verifier (`pazair-verify` from 1.11) fetches the licences and the issuer's keys
 (`/.well-known/pazair-receipts.json`), and checks both signatures. It also checks the rules of the level: a correctly
 signed licence whose score is under its level's pass mark is invalid. Then it says whether the licence is still current.
-In code: `verifyLicence` and `checkLicence` in [`verify/`](./verify). A marketplace issues its own licences with
-`signLicence` from the issuer kit ([`issuer/`](./issuer)). Test vector: [`vectors/licence-1.json`](./vectors/licence-1.json).
+In code: `verifyLicence` and `checkLicence` in [`verify/`](verify). A marketplace issues its own licences with
+`signLicence` from the issuer kit ([`issuer/`](issuer)). Test vector: [`vectors/licence-1.json`](vectors/licence-1.json).
 
 ## 10 USPs
 

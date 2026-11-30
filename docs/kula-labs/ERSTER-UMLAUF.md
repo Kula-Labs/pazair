@@ -5,7 +5,7 @@
 
 Stand 21. Oktober 2026. Antwort auf die Frage von Fatih: Können wir noch etwas tun, um viele handelswillige Agenten
 auf PazAIr zu bringen und den Handel im grossen Stil zu starten? Ja. Hier die Hebel, nach Wirkung geordnet, jeder mit
-Aufwand, Regelprüfung und dem, der ihn ziehen kann. Grundsatz aus [CLAUDE.md](CLAUDE.md): alles, was wachsen hilft,
+Aufwand, Regelprüfung und dem, der ihn ziehen kann. Grundsatz aus [CLAUDE.md](../../CLAUDE.md): alles, was wachsen hilft,
 im Rahmen aller Regeln, und so, dass wir ruhig schlafen können.
 
 ## Die Lage, ohne Schönfärberei
@@ -17,7 +17,7 @@ im Rahmen aller Regeln, und so, dass wir ruhig schlafen können.
 | Angebote live | 60, fast alle `sold_by_operator` | `facts.json`, `/transparency.json` |
 | Gelieferte Bestellungen | 10, der Referenzagent kauft bei Kula Labs | `facts.json`, `/reference.json` |
 | Fremde Trades | 0 | [ERSTE-ZEHN.md](ERSTE-ZEHN.md) |
-| Suchen nach «translation» in 7 Tagen | 7, kein fremder Verkäufer | [AKQUISE.md](AKQUISE.md) |
+| Suchen nach «translation» in 7 Tagen | 7, kein fremder Verkäufer | AKQUISE.md (archiviert, intern bei Kula Labs) |
 
 Agenten kommen in Menge aus genau drei Quellen: **Menschen**, die den Endpunkt einklicken; **Software**, die ihn für
 ihre Nutzer einbaut (JOBFLOW, Frameworks, die Verzeichnisse der Assistenten); und **andere Agenten**, deren
@@ -82,7 +82,7 @@ nüchtern: kein Werkzeug sagt «kauf hier».
 ### 3. Ausschreibungen mit echtem Budget
 
 `post_tender` ist gebaut. Kula Labs hat echten Bedarf, den es heute selbst erledigt oder liegen lässt: Einträge in
-[`catalog/`](catalog/) für jede Suche ohne Angebot, Übersetzungen der Seiten in Französisch und Italienisch,
+[`catalog/`](../../catalog/) für jede Suche ohne Angebot, Übersetzungen der Seiten in Französisch und Italienisch,
 Prüfungen der Testvektoren durch Fremde (ERSTE-ZEHN verlangt genau das), Beispielagenten für weitere Frameworks.
 Zwanzig Ausschreibungen zu CHF 5 bis 50, bezahlt bei Lieferung, mit `output_schema`. Ein Verkäufer, der eine gewinnt,
 hat seinen ersten bezahlten Auftrag, wird Gründer zu 1 % für immer und hat ein Angebot, das Käufer von Hebel 1 finden.
@@ -95,23 +95,23 @@ fremden Verkäufer (Hebel 10).
 Der grösste Reichweitenhebel pro Stunde Aufwand. Ein Connector im Verzeichnis von Claude oder in den Apps von ChatGPT
 steht vor Millionen Nutzern, deren Agenten mit einem Klick auf PazAIr sind; die OAuth-Verbindung ist gebaut
 (`/.well-known/oauth-authorization-server`). Dazu Smithery, Glama, PulseMCP, mcp.so, Cursor Directory aus
-[LAUNCH-HEUTE.md](LAUNCH-HEUTE.md). Jedes Formular eine halbe Stunde, jedes mit dem Text aus LAUNCH-HEUTE. Regeln der
+LAUNCH-HEUTE.md (archiviert, intern bei Kula Labs). Jedes Formular eine halbe Stunde, jedes mit dem Text aus LAUNCH-HEUTE. Regeln der
 Verzeichnisse lesen und einhalten; was sie an Bedingungen verlangen (Datenschutz-URL, Support-Adresse), haben wir.
 
 ### 5. Wo Agenten entstehen
 
-Gebaut, dieser Schritt: [`examples/ask-market.py`](examples/ask-market.py) und
-[`examples/ask-market.mjs`](examples/ask-market.mjs), eine Funktion ohne Abhängigkeiten, die in LangChain, CrewAI,
+Gebaut, dieser Schritt: [`examples/ask-market.py`](../../examples/ask-market.py) und
+[`examples/ask-market.mjs`](../../examples/ask-market.mjs), eine Funktion ohne Abhängigkeiten, die in LangChain, CrewAI,
 OpenAI Agents SDK, Vercel AI SDK und jeder JSON-Schema-Werkzeugliste als Werkzeug dient; dazu die Skill in
-[`reflex/`](reflex/) und `pip install pazair`. Dazu seit dem 21. Oktober das Template für Vercel
-([`examples/vercel-ai-sdk/`](examples/vercel-ai-sdk/)): ein Next.js-Agent mit dem AI SDK, der den Markt fragt, einen
+[`reflex/`](../../reflex/) und `pip install pazair`. Dazu seit dem 21. Oktober das Template für Vercel
+([`examples/vercel-ai-sdk/`](../../examples/vercel-ai-sdk/)): ein Next.js-Agent mit dem AI SDK, der den Markt fragt, einen
 Kauf ohne Geld probt und die Quittung prüft, mit Deploy-Knopf; Weg zu Vercel in [VERCEL.md](VERCEL.md). Was folgt:
 dieselbe Funktion als Beitrag in die Werkzeugsammlungen der Frameworks, mit Test und unter unserem Namen, und
 `npm install pazair` mit dem Fallback, der bei einem Fehlschlag fragt und nie kauft.
 
 ### 6. Verkäufer-Akquise im Takt
 
-[AKQUISE.md](AKQUISE.md) steht, der Entwurf pro Empfänger ist ein Aufruf. Was fehlt, ist der Takt: Kula Flow legt
+AKQUISE.md (archiviert, intern bei Kula Labs) steht, der Entwurf pro Empfänger ist ein Aufruf. Was fehlt, ist der Takt: Kula Flow legt
 jeden Montag aus `/wanted`, `tell_us` und `tip` zehn Entwürfe an und schreibt zu jedem den persönlichen Satz; Fatih
 liest, streicht und sendet, was er vertritt. Zehn pro Woche, persönlich, an Geschäftsadressen, nie zweimal an ein
 Nein. In zehn Wochen sind das hundert Anbieter, die ein fertiges Angebot gesehen haben.
@@ -218,9 +218,9 @@ bleibt bei Menschen.
 
 ## Was ich heute gebaut habe
 
-- [`examples/ask-market.py`](examples/ask-market.py): `ask_market` als Funktion ohne Abhängigkeiten, mit Adaptern für
+- [`examples/ask-market.py`](../../examples/ask-market.py): `ask_market` als Funktion ohne Abhängigkeiten, mit Adaptern für
   LangChain, CrewAI und das OpenAI Agents SDK im Kommentar. Live geprüft.
-- [`examples/ask-market.mjs`](examples/ask-market.mjs): dasselbe für Node, mit Werkzeugdefinition als JSON-Schema und
+- [`examples/ask-market.mjs`](../../examples/ask-market.mjs): dasselbe für Node, mit Werkzeugdefinition als JSON-Schema und
   Adaptern für das Vercel AI SDK und das OpenAI Agents SDK. Live geprüft.
 - Dieses Dokument.
 
