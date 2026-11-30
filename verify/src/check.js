@@ -81,10 +81,11 @@ async function rpc(f, url, method, params, o = {}) {
   return { status: r.status, session: r.headers.get('mcp-session-id'), auth: r.headers.get('www-authenticate') ?? '', body: ok ? rpcOf(await read(r)) : null };
 }
 
-const text = async (f, url, accept) => {
+/** A document by GET. `plain` asks for text: an answer the server itself calls JSON or HTML is not one (a server that answers every address with the same page has no guide). */
+const text = async (f, url, accept, plain = false) => {
   try {
     const r = await f(url, { redirect: 'manual', signal: AbortSignal.timeout(CHECK_TIMEOUT_MS), headers: { accept, 'user-agent': CHECK_UA } });
-    if (r.status !== 200) { await r.body?.cancel().catch(() => {}); return ''; }
+    if (r.status !== 200 || (plain && /json|html|xml/i.test(r.headers.get('content-type') ?? ''))) { await r.body?.cancel().catch(() => {}); return ''; }
     return (await read(r)).trim();
   } catch { return ''; }
 };
@@ -116,8 +117,8 @@ export function robotsRefuses(robots, path, general = false) {
 
 /** Read the host's robots.txt and say whether it refuses this address. No file, or one that cannot be read, refuses nothing. */
 export async function checkRefused(target, f = fetch, general = false) {
-  const t = await text(f, `${target.origin}/robots.txt`, 'text/plain');
-  return !!t && !/^<(!doctype|html)/i.test(t) && robotsRefuses(t, target.pathname || '/', general);
+  const t = await text(f, `${target.origin}/robots.txt`, 'text/plain', true);
+  return !!t && !/^[<{[]/.test(t) && robotsRefuses(t, target.pathname || '/', general);
 }
 
 /**
@@ -133,7 +134,7 @@ export async function checkAgent(target, f = fetch) {
   const [, disc, guide] = await Promise.all([
     rpc(f, url, 'initialize', { protocolVersion: CURRENT[0], capabilities: {}, clientInfo: { name: 'pazair-check', version: '1' } }).then((r) => { status = r.status; session = r.session; auth = r.auth; init = r.body?.result ?? null; }, (e) => { why = e?.name === 'TimeoutError' ? `no answer within ${CHECK_TIMEOUT_MS / 1000} seconds` : 'the connection failed'; }),
     rpc(f, url, 'server/discover', {}, { modern: true }).then((r) => { const res = r.body?.result; return res && Array.isArray(res.supportedVersions) ? { result: res, speaks: res.supportedVersions.includes(MODERN) } : null; }, () => null),
-    text(f, `${target.origin}/llms.txt`, 'text/plain, text/markdown'),
+    text(f, `${target.origin}/llms.txt`, 'text/plain, text/markdown', true),
   ]);
   const modern = !!disc?.speaks, onlyModern = !init && modern, first = init ?? (modern ? disc.result : null), wall = status === 401 || status === 403;
   add('answers initialize over https', 25, first ? 25 : wall ? 8 : 0, init ? 'yes' : onlyModern ? `yes, as ${MODERN} (server/discover, no handshake)` : why || (status >= 300 && status < 400 ? `redirect (HTTP ${status}), not followed` : `HTTP ${status}, no JSON-RPC result`), wall ? 'An agent that arrives without a key learns nothing. Let initialize and tools/list answer without one and ask for the key only when a tool is called.' : 'The address must answer a JSON-RPC initialize by POST with a result, as JSON or as an event stream (Streamable HTTP). Give the endpoint itself, not the website.');
@@ -174,7 +175,7 @@ export async function checkAgent(target, f = fetch) {
     doorFound = named ? 'the document at /.well-known/oauth-protected-resource is there, but the 401 does not point to it' : `HTTP ${status} without a pointer to where to sign in`;
   }
   add('says where to sign in', 5, door, doorFound, 'Answer a call without a key with 401 and WWW-Authenticate: Bearer resource_metadata="https://your-host/.well-known/oauth-protected-resource", and serve that document with authorization_servers (RFC 9728). A client then finds the sign-in by itself instead of asking its user for a key.');
-  const llms = guide.length >= 100 && !/^<(!doctype|html)/i.test(guide);
+  const llms = guide.length >= 100 && !/^[<{[]/.test(guide);
   add('has a guide for models at /llms.txt', 5, llms ? 5 : 0, llms ? 'yes' : 'not found', 'Serve a plain text guide at /llms.txt on the same host: what the service does, how to connect, what it costs.');
   if (session) await f(url, { method: 'DELETE', redirect: 'manual', signal: AbortSignal.timeout(3000), headers: { 'mcp-session-id': session, 'user-agent': CHECK_UA } }).then((r) => r.body?.cancel(), () => {}).catch(() => {});
   const score = rows.reduce((s, r) => s + r.points, 0);

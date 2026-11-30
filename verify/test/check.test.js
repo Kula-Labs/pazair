@@ -40,7 +40,7 @@ async function harbour(o = {}) {
     seen.push({ method: req.method, path, headers: req.headers, body });
     const send = (status, text, headers = {}) => { res.writeHead(status, headers); res.end(text); };
     if (path === '/robots.txt') return o.robots ? send(200, o.robots, { 'content-type': 'text/plain' }) : send(404, 'no');
-    if (path === '/llms.txt') return o.llms === null ? send(404, 'no') : send(200, o.llms ?? GUIDE, { 'content-type': 'text/plain' });
+    if (path === '/llms.txt') return o.llms === null ? send(404, 'no') : send(200, o.llms ?? GUIDE, { 'content-type': o.llmsType ?? 'text/plain' });
     if (path.startsWith('/.well-known/oauth-protected-resource')) return o.resource ? send(200, JSON.stringify(o.resource), { 'content-type': 'application/json' }) : send(404, 'no');
     if (path !== '/mcp') return send(404, 'no');
     if (o.redirect) return send(302, '', { location: o.redirect });
@@ -221,6 +221,11 @@ test('each thing that is missing costs its points and names its fix; the grade f
   const graded = async (o) => { const x = (await checked({ modern: false, ...o })).r; return [x.score, x.grade]; };
   const dumb = [tool('a', 'short', { a: {} }), tool('b', 'short', { b: {} })]; // no description that says anything, no parameter with a type
   assert.deepEqual(await graded({ llms: null }), [85, 'B']);
+  // A guide the server itself calls JSON or HTML is none, nor is one that is JSON: a server that answers every address the same way has no guide.
+  assert.deepEqual(await graded({ llmsType: 'application/json' }), [85, 'B']);
+  assert.deepEqual(await graded({ llmsType: 'text/html; charset=utf-8' }), [85, 'B']);
+  assert.deepEqual(await graded({ llms: '{"error":"' + 'x'.repeat(150) + '"}' }), [85, 'B']);
+  assert.deepEqual(await graded({ llmsType: 'text/markdown; charset=utf-8' }), [90, 'A']);
   assert.deepEqual(await graded({ llms: null, init: { instructions: 'Tides.' }, tools: [tool('a'), tool('b', 'short')] }), [75, 'B']);
   assert.deepEqual(await graded({ llms: null, init: { instructions: undefined }, tools: [tool('a'), tool('b', 'short')] }), [70, 'C']);
   assert.deepEqual(await graded({ llms: null, init: { instructions: undefined }, tools: dumb }), [60, 'C']);
